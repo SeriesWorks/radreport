@@ -6,7 +6,7 @@ from the command line. Radreport runs locally and has no runtime dependencies.
 [![PyPI](https://img.shields.io/pypi/v/radreport)](https://pypi.org/project/radreport/)
 [![Python](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21147298.svg)](https://doi.org/10.5281/zenodo.21147298)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21147297.svg)](https://doi.org/10.5281/zenodo.21147297)
 
 ## Install
 

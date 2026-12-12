@@ -10,7 +10,7 @@ repository-code: "https://github.com/SeriesWorks/radreport"
 url: "https://github.com/SeriesWorks/radreport"
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.21147298
+    value: 10.5281/zenodo.21147297
     description: The concept DOI for all versions of this software.
 abstract: >-
   Parse, de-identify, structure, and export radiology free-text reports to
