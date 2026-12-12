@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-12
+
+- Fix links to documentation, examples, and licensing on PyPI.
+- Point the published DOI badge and citation metadata to all RadReport versions.
+
 ## [0.7.1] - 2026-12-12
 
 - Update project, issue tracker, and citation links for the move to

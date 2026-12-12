@@ -5,7 +5,7 @@ from the command line. Radreport runs locally and has no runtime dependencies.
 
 [![PyPI](https://img.shields.io/pypi/v/radreport)](https://pypi.org/project/radreport/)
 [![Python](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-yellow.svg)](https://github.com/SeriesWorks/radreport/blob/main/LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21147297.svg)](https://doi.org/10.5281/zenodo.21147297)
 
 ## Install
@@ -52,25 +52,25 @@ radreport report.txt --fhir --modality CT
 
 Batch JSON is an array whenever multiple inputs are supplied. If some inputs
 fail, the command still writes successful results, prints diagnostics to stderr,
-and exits with status `1`. See the [CLI reference](wiki/CLI-Reference.md) for flags
+and exits with status `1`. See the [CLI reference](https://github.com/SeriesWorks/radreport/blob/main/wiki/CLI-Reference.md) for flags
 and output formats.
 
 ## Guides
 
 | Task | Guide |
 |------|-------|
-| Extract sections, anatomy, and measurements | [Parsing](wiki/Parsing.md) |
-| Pull out follow-up intervals and modalities | [Follow-up recommendations](wiki/Follow-up-Recommendations.md) |
-| Surface mentions of critical findings for review | [Critical findings](wiki/Critical-Findings.md) |
-| Compare measured findings across studies | [Prior-study comparison](wiki/Interval-Change.md) |
-| Check report wording against a checklist | [Templates](wiki/Report-Templates.md) |
-| Redact common identifiers before processing | [De-identification](wiki/De-identification.md) |
-| Export a FHIR DiagnosticReport | [FHIR export](wiki/FHIR-Export.md) |
+| Extract sections, anatomy, and measurements | [Parsing](https://github.com/SeriesWorks/radreport/blob/main/wiki/Parsing.md) |
+| Pull out follow-up intervals and modalities | [Follow-up recommendations](https://github.com/SeriesWorks/radreport/blob/main/wiki/Follow-up-Recommendations.md) |
+| Surface mentions of critical findings for review | [Critical findings](https://github.com/SeriesWorks/radreport/blob/main/wiki/Critical-Findings.md) |
+| Compare measured findings across studies | [Prior-study comparison](https://github.com/SeriesWorks/radreport/blob/main/wiki/Interval-Change.md) |
+| Check report wording against a checklist | [Templates](https://github.com/SeriesWorks/radreport/blob/main/wiki/Report-Templates.md) |
+| Redact common identifiers before processing | [De-identification](https://github.com/SeriesWorks/radreport/blob/main/wiki/De-identification.md) |
+| Export a FHIR DiagnosticReport | [FHIR export](https://github.com/SeriesWorks/radreport/blob/main/wiki/FHIR-Export.md) |
 
-See the [Python API reference](wiki/API-Reference.md) and the runnable
-[synthetic end-to-end example](examples/full_pipeline.py).
+See the [Python API reference](https://github.com/SeriesWorks/radreport/blob/main/wiki/API-Reference.md) and the runnable
+[synthetic end-to-end example](https://github.com/SeriesWorks/radreport/blob/main/examples/full_pipeline.py).
 
-The [follow-up benchmarks](benchmarks/README.md) cover chest X-rays and multiple
+The [follow-up benchmarks](https://github.com/SeriesWorks/radreport/blob/main/benchmarks/README.md) cover chest X-rays and multiple
 other report types and include a protocol for measuring reviewer time.
 
 ## Use and limitations
@@ -83,11 +83,11 @@ between reports.
 Review redacted text before sharing it. CLI de-identification also substitutes
 numbered labels for input filenames. The Python redaction audit contains the
 original matched text, and a FHIR `--patient-id` is copied into the output when
-provided. See [known limitations](KNOWN_ISSUES.md) for details by feature.
+provided. See [known limitations](https://github.com/SeriesWorks/radreport/blob/main/KNOWN_ISSUES.md) for details by feature.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and how to report a parsing
+See [CONTRIBUTING.md](https://github.com/SeriesWorks/radreport/blob/main/CONTRIBUTING.md) for local setup and how to report a parsing
 issue with a synthetic example. Changes are documented in the
-[changelog](CHANGELOG.md). If you use Radreport in research, see
-[CITATION.cff](CITATION.cff). The code is available under the [MIT license](LICENSE).
+[changelog](https://github.com/SeriesWorks/radreport/blob/main/CHANGELOG.md). If you use Radreport in research, see
+[CITATION.cff](https://github.com/SeriesWorks/radreport/blob/main/CITATION.cff). The code is available under the [MIT license](https://github.com/SeriesWorks/radreport/blob/main/LICENSE).
