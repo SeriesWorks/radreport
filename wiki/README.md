@@ -11,7 +11,7 @@ The GitHub wiki must be initialized once (create any page via the repo's **Wiki*
 tab). Then, from the repo root:
 
 ```bash
-git clone https://github.com/mustafamm072/radreport.wiki.git /tmp/radreport.wiki
+git clone https://github.com/SeriesWorks/radreport.wiki.git /tmp/radreport.wiki
 cp wiki/*.md /tmp/radreport.wiki/
 cd /tmp/radreport.wiki
 git add -A && git commit -m "Sync wiki from main repo" && git push
@@ -38,4 +38,4 @@ git add -A && git commit -m "Sync wiki from main repo" && git push
 
 Special pages `_Sidebar.md` and `_Footer.md` render on every wiki page.
 
-[wiki]: https://github.com/mustafamm072/radreport/wiki
+[wiki]: https://github.com/SeriesWorks/radreport/wiki

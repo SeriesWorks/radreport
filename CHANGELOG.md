@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-12
+
+- Update project, issue tracker, and citation links for the move to
+  [SeriesWorks/radreport](https://github.com/SeriesWorks/radreport).
+  The PyPI package name and Python imports remain unchanged.
+- Document how follow-up extraction handles vague timing.
+
 ## [0.7.0] - 2026-11-29
 
 - Recognize section headers with a colon or on their own line, preserving prose

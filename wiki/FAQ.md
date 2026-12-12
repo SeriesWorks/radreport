@@ -44,5 +44,5 @@ standard library at runtime.
 
 ### How do I cite it?
 
-See [`CITATION.cff`](https://github.com/mustafamm072/radreport/blob/main/CITATION.cff)
+See [`CITATION.cff`](https://github.com/SeriesWorks/radreport/blob/main/CITATION.cff)
 and the DOI badge in the README.

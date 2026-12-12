@@ -111,4 +111,4 @@ research, integration work, or human review.
 ---
 
 Found something not listed here? Please open an issue:
-<https://github.com/mustafamm072/radreport/issues>.
+<https://github.com/SeriesWorks/radreport/issues>.

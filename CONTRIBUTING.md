@@ -13,7 +13,7 @@ text that produced each result.
 
 ## Report a problem
 
-In your [GitHub issue](https://github.com/mustafamm072/radreport/issues), include
+In your [GitHub issue](https://github.com/SeriesWorks/radreport/issues), include
 the Radreport and Python versions, the command or API call you used, and what you
 expected to happen. Reproduce the behavior with invented text and sample IDs.
 Keep patient reports, identifiers, and redaction logs out of public issues.
