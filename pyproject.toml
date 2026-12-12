@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "radreport"
-version = "0.7.0"
+version = "0.7.1"
 description = "Parse, de-identify, structure, and export radiology free-text reports to FHIR"
 readme = "README.md"
 license = "MIT"
@@ -35,9 +35,9 @@ radreport = "radreport.cli:main"
 dev = ["pytest>=7.0", "pytest-cov"]
 
 [project.urls]
-Homepage = "https://github.com/mustafamm072/radreport"
-Documentation = "https://github.com/mustafamm072/radreport#readme"
-Issues = "https://github.com/mustafamm072/radreport/issues"
+Homepage = "https://github.com/SeriesWorks/radreport"
+Documentation = "https://github.com/SeriesWorks/radreport#readme"
+Issues = "https://github.com/SeriesWorks/radreport/issues"
 
 [tool.setuptools.packages]
 find = { include = ["radreport*"] }

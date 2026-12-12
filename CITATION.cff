@@ -6,8 +6,8 @@ authors:
   - family-names: Merchant
     given-names: Mustafa
     email: mustafamerchant072@gmail.com
-repository-code: "https://github.com/mustafamm072/radreport"
-url: "https://github.com/mustafamm072/radreport"
+repository-code: "https://github.com/SeriesWorks/radreport"
+url: "https://github.com/SeriesWorks/radreport"
 identifiers:
   - type: doi
     value: 10.5281/zenodo.21147298
@@ -27,5 +27,5 @@ keywords:
   - PHI
   - structured reporting
 license: MIT
-version: 0.7.0
-date-released: "2026-11-29"
+version: 0.7.1
+date-released: "2026-12-12"
