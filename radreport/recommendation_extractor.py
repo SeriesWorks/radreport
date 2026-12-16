@@ -3,7 +3,7 @@
 import re
 from typing import Iterator, Optional
 
-from .report_schema import FollowUpRecommendation, ParsedReport
+from .report_schema import FollowUpRecommendation, ParsedReport, ReportSection
 
 
 # A modality can serve as an action target or describe a study already done.
@@ -68,6 +68,7 @@ _FOLLOW_TO_RESOLUTION = re.compile(
     r"\bfollow(?:ing)?\s+(?:(?:this|the)\s+)?(?:\w+\s+){1,4}to resolution\b", re.IGNORECASE,
 )
 _NEGATED = re.compile(
+    r"\b(?:recommend(?:s|ed|ing)?|advis(?:e|es|ed|ing))\s+against\b|"
     r"\bno\s+(?:(?:further|additional|routine|immediate|short[- ]term)\s+)*"
     r"(?:follow[- ]?up|surveillance|repeat|imaging|need (?:for|to))\b|"
     r"\b(?:not|never)\s+(?:(?:routinely|currently|usually)\s+)?"
@@ -261,15 +262,19 @@ def _modality_options(text: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(match.lastgroup for match in targets))
 
 
+_CONDITIONAL_PREFIX = re.compile(r"^(?:if|unless|provided that)\b[^,]+,\s*", re.IGNORECASE)
+
+
+def _is_negated(action: str) -> bool:
+    test = _NEGATED_TEST.search(action)
+    return bool(_NEGATED.search(action) or (
+        test and (_MODALITIES.search(test["test"]) or _STUDY.search(test["test"]))
+    ))
+
+
 def _recommendation(text: str, section_name: str, report_modality: Optional[str]) -> Optional[FollowUpRecommendation]:
-    # A conditional exception can contain its own negation; evaluate the action
-    # after the comma, while keeping the condition in the evidence returned.
-    conditional_prefix = re.match(r"^(?:if|unless|provided that)\b[^,]+,\s*", text, re.IGNORECASE)
-    action = text[conditional_prefix.end():] if conditional_prefix else text
-    negated_test = _NEGATED_TEST.search(action)
-    if _NEGATED.search(action) or (
-        negated_test and (_MODALITIES.search(negated_test["test"]) or _STUDY.search(negated_test["test"]))
-    ):
+    action = _CONDITIONAL_PREFIX.sub("", text, count=1)
+    if _is_negated(action):
         return None
 
     modalities = _modality_options(action)
@@ -360,18 +365,55 @@ def _recommendation(text: str, section_name: str, report_modality: Optional[str]
     )
 
 
-def _clauses(text: str) -> Iterator[str]:
-    """Split on boundaries and before a second test with its own interval."""
-    for sentence in _BOUNDARY.split(text):
+def _sentences(text: str) -> Iterator[tuple[int, str, bool]]:
+    """Carry a leading condition or prohibition across coordinated actions."""
+    start = 0
+    conditional = negated = False
+    for boundary in _BOUNDARY.finditer(text):
+        sentence = text[start:boundary.start()]
+        conditional = conditional or bool(_CONDITIONAL_PREFIX.match(sentence.strip()))
+        action = _CONDITIONAL_PREFIX.sub("", sentence.strip(), count=1)
+        negated = negated or _is_negated(action)
+        if not negated:
+            yield start, sentence, conditional
+        if boundary.group().strip().lower() != "and":
+            conditional = negated = False
+        elif negated and action:
+            # A negative observation followed by a new directive is independent.
+            negated = bool(re.match(r"(?:do not|never|recommend against|advise against)\b",
+                                    action, re.IGNORECASE))
+        start = boundary.end()
+    sentence = text[start:]
+    if not negated and not _is_negated(_CONDITIONAL_PREFIX.sub("", sentence.strip(), count=1)):
+        yield start, sentence, conditional or bool(_CONDITIONAL_PREFIX.match(sentence.strip()))
+
+
+def _clauses(text: str):
+    """Track offsets while splitting, even when a negated phrase repeats."""
+    for offset, sentence, conditional in _sentences(text):
         start = 0
         for join in _JOINED_TEST.finditer(sentence):
             left = sentence[start:join.start()]
             right = sentence[join.end():]
             target = _HEADED_STUDY_PREFIX.sub("", right, count=1)
             if _MODALITIES.search(left) and _MODALITIES.match(target) and _extract_interval(right)[1]:
-                yield left.strip()
+                yield offset + start, left, conditional
                 start = join.end()
-        yield sentence[start:].strip()
+        yield offset + start, sentence[start:], conditional
+
+
+def _located_clauses(report: ParsedReport, section: ReportSection):
+    """Repeated headers have disjoint source ranges. Manual sections may have none."""
+    if not section.source_ranges:
+        for _, clause, conditional in _clauses(section.raw_text):
+            yield clause.strip(), None, None, conditional
+        return
+    for begin, end in section.source_ranges:
+        for offset, raw, conditional in _clauses(report.raw_text[begin:end]):
+            clause = raw.strip()
+            if clause:
+                start = begin + offset + len(raw) - len(raw.lstrip())
+                yield clause, start, start + len(clause), conditional
 
 
 class RecommendationExtractor:
@@ -387,12 +429,17 @@ class RecommendationExtractor:
         recommendations = []
         candidates = []
         for section in primary + supplemental:
-            for text in _clauses(section.raw_text):
+            for text, start, end, conditional in _located_clauses(report, section):
                 key = " ".join(text.lower().rstrip(".!?").split())
                 if not key or key in seen:
                     continue
                 recommendation = _recommendation(text, section.name, report.modality)
                 if recommendation is not None:
+                    if conditional and "conditional" not in recommendation.review_reasons:
+                        recommendation.review_reasons += ("conditional",)
+                    recommendation.section = section.name
+                    recommendation.start = start
+                    recommendation.end = end
                     seen.add(key)
                     if "imaging_uncertain" in recommendation.review_reasons:
                         candidates.append(recommendation)

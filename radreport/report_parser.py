@@ -87,10 +87,10 @@ def _extract_measurements(text: str) -> list[Measurement]:
     return measurements
 
 
-def _split_into_sections(text: str) -> dict[str, str]:
+def _section_ranges(text: str) -> dict[str, list[tuple[int, int]]]:
     """
     Split report text into labeled sections.
-    Returns a dict of section_name -> raw text content.
+    Keep each original half-open range, including repeated sections.
     """
     # Find all section header positions
     hits = []
@@ -100,25 +100,20 @@ def _split_into_sections(text: str) -> dict[str, str]:
 
     if not hits:
         # No sections detected — treat the whole thing as findings
-        return {"findings": text.strip()}
+        return {"findings": [(0, len(text))]}
 
     hits.sort(key=lambda x: x[0])
 
     sections = {}
     for i, (_, end, name) in enumerate(hits):
         next_start = hits[i + 1][0] if i + 1 < len(hits) else len(text)
-        content = text[end:next_start].strip()
-        # If the same section appears twice, concatenate
-        if name in sections:
-            sections[name] = sections[name] + "\n" + content
-        else:
-            sections[name] = content
+        sections.setdefault(name, []).append((end, next_start))
 
     # Capture any text before the first section header as preamble
     if hits[0][0] > 0:
         preamble = text[:hits[0][0]].strip()
         if preamble:
-            sections["preamble"] = preamble
+            sections["preamble"] = [(0, hits[0][0])]
 
     return sections
 
@@ -201,7 +196,11 @@ class ReportParser:
         if not text or not text.strip():
             raise ValueError("Report text cannot be empty.")
 
-        raw_sections = _split_into_sections(text)
+        ranges = _section_ranges(text)
+        raw_sections = {
+            name: "\n".join(text[start:end].strip() for start, end in parts)
+            for name, parts in ranges.items()
+        }
 
         sections: list[ReportSection] = []
         all_measurements: list[Measurement] = []
@@ -217,6 +216,7 @@ class ReportParser:
             sections.append(ReportSection(
                 name=name,
                 raw_text=content,
+                source_ranges=ranges[name],
                 findings=findings,
                 measurements=measurements,
             ))
