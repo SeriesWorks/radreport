@@ -38,6 +38,28 @@ print(report.recommendations[0].interval)         # 6 months
 Use `report.to_json()` for the structured report or `report.to_flat_dict()` for
 one row in a research dataset.
 
+## Review every follow-up instruction
+
+```bash
+radreport reports/*.txt --format followup-csv -o followups.csv
+```
+
+Use this format to keep separate rows for CT in two months and MRI in three
+months from the same report. The existing CSV format summarizes one report per
+row. Filter `kind` for `recommendation` or uncertain `candidate`. Inputs with
+no matches get `none_extracted`. Unreadable or empty reports get `failed` and
+the command exits with status 1 after writing the other results. Use the
+one-based input index to distinguish identical filenames. Review reasons and
+modality options use a vertical bar separator.
+
+Python recommendations and candidates expose `section`, `start` and `end`.
+For parser-produced results, `report.raw_text[item.start:item.end]` returns
+the matched clause. CSV uses the same zero-based, end-exclusive character
+positions in the parsed text (UTF-8 BOM removed, file line endings normalized
+to LF, after any requested redaction). Duplicates are collapsed. Inspect the
+surrounding sentence for shared conditions. A missed extraction is possible.
+Keep filenames and reports private or use `--deidentify` for generic labels.
+
 ## Command line
 
 ```bash

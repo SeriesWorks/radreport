@@ -14,6 +14,7 @@ import io
 import json
 import sys
 from pathlib import Path
+from typing import Optional
 
 from . import (
     CriticalFindingsDetector, Deidentifier, FHIRExporter, ParsedReport,
@@ -48,6 +49,28 @@ def _process(report: ParsedReport, source_label: str, args: argparse.Namespace) 
         if match is not None:
             row["template"] = match.to_dict()
     return row
+
+
+def _followup_rows(index: int, label: str, report: Optional[ParsedReport]):
+    """Keep every input visible, including failures and reports without matches."""
+    if label.lstrip().startswith(("=", "+", "-", "@")) and label != "-":
+        label = "'" + label
+    base = dict(input_index=index, source_file=label, kind="failed", section=None,
+                start=None, end=None, modality=None, modality_options="", interval=None,
+                urgency=None, review_reasons="")
+    if report is None:
+        yield base
+        return
+    _extractor.extract(report)
+    if not report.recommendations and not report.follow_up_candidates:
+        yield dict(base, kind="none_extracted")
+    for kind, items in (("recommendation", report.recommendations),
+                        ("candidate", report.follow_up_candidates)):
+        for item in items:
+            yield dict(base, kind=kind, section=item.section, start=item.start, end=item.end,
+                       modality=item.modality, modality_options="|".join(item.modality_options),
+                       interval=item.interval, urgency=item.urgency,
+                       review_reasons="|".join(item.review_reasons))
 
 
 def _to_csv(rows: list[dict]) -> str:
@@ -152,8 +175,8 @@ examples:
     ap.add_argument("--patient-id", metavar="ID",
                     help="FHIR Patient resource ID (used with --fhir)")
     ap.add_argument("--format", "--fmt", dest="fmt", metavar="FMT",
-                    choices=["json", "csv"], default="json",
-                    help="Output format: json (default) or csv (flat one-row-per-report)")
+                    choices=["json", "csv", "followup-csv"], default="json",
+                    help="Output format: json (default), csv (per report), or followup-csv (per instruction)")
     ap.add_argument("--output", "-o", metavar="FILE",
                     help="Write output to FILE instead of stdout")
 
@@ -180,7 +203,9 @@ examples:
             ap.error("--compare requires exactly one input FILE (the current study)")
         if args.fmt != "json" or any((args.fhir, args.template, args.critical, args.recommend)):
             ap.error("--compare cannot be combined with CSV, --fhir, --template, --critical, or --recommend")
-    if args.fhir and (args.fmt == "csv" or args.template or args.recommend):
+    if args.fmt == "followup-csv" and (args.template or args.critical):
+        ap.error("followup-csv cannot be combined with --template or --critical")
+    if args.fhir and (args.fmt != "json" or args.template or args.recommend):
         ap.error("--fhir cannot be combined with CSV, --template, or --recommend")
     if args.patient_id is not None and not args.fhir:
         ap.error("--patient-id requires --fhir")
@@ -205,15 +230,20 @@ examples:
             label = _source_label(source, index, args.deidentify)
             try:
                 report = _read_report(source, label, args)
-                rows.append(_process(report, label, args))
+                if args.fmt == "followup-csv":
+                    rows.extend(_followup_rows(index, label, report))
+                else:
+                    rows.append(_process(report, label, args))
             except (OSError, ValueError) as error:
                 _report_error(label, error)
                 failed = True
+                if args.fmt == "followup-csv":
+                    rows.extend(_followup_rows(index, label, None))
 
         if not rows:
             sys.exit(1)
 
-        if args.fmt == "csv":
+        if args.fmt != "json":
             output_str = _to_csv(rows)
         else:
             output_str = json.dumps(rows[0] if len(args.files) == 1 else rows, indent=2)

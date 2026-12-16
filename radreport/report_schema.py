@@ -54,6 +54,9 @@ class ReportSection:
     findings: list[Finding] = field(default_factory=list)
     measurements: list[Measurement] = field(default_factory=list)
 
+    # Original, disjoint content ranges for repeated headers.
+    source_ranges: list[tuple[int, int]] = field(default_factory=list, compare=False, repr=False)
+
     def to_dict(self) -> dict:
         return {
             "name": self.name,
@@ -72,6 +75,10 @@ class FollowUpRecommendation:
     urgency: str = "routine"          # "routine" | "urgent"
     modality_options: tuple[str, ...] = ()
     review_reasons: tuple[str, ...] = ()
+    # Optional provenance on parser-produced reports. Keep legacy exports stable.
+    section: Optional[str] = field(default=None, compare=False)
+    start: Optional[int] = field(default=None, compare=False)
+    end: Optional[int] = field(default=None, compare=False)
 
     def to_dict(self) -> dict:
         result = {
