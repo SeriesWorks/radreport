@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-15
+
+- Preserve negation and conditional wording across coordinated imaging plans.
+- Expose evidence section and character positions on follow-up objects.
+- Add optional per-instruction CSV with separate candidate and failure rows.
+  Existing JSON and report-level CSV fields remain unchanged.
+
 ## [0.7.2] - 2026-12-12
 
 - Fix links to documentation, examples, and licensing on PyPI.
