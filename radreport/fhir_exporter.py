@@ -7,6 +7,7 @@ Check the receiving server's profile and extension requirements before use.
 Spec reference: https://www.hl7.org/fhir/diagnosticreport.html
 """
 
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Optional
@@ -115,13 +116,22 @@ class FHIRExporter:
             report:     ParsedReport from ReportParser (with optional critical findings).
             patient_id: Optional FHIR Patient resource ID reference.
             report_id:  Optional ID for this DiagnosticReport. Auto-generated if omitted.
-            issued_dt:  Report issue datetime. Defaults to now (UTC).
+            issued_dt:  Timezone-aware issue datetime. Defaults to now (UTC).
 
         Returns:
             Dictionary representing a FHIR R4 DiagnosticReport resource.
         """
-        resource_id = report_id or str(uuid.uuid4())
-        issued = (issued_dt or datetime.now(timezone.utc)).isoformat()
+        for field, value in (("report_id", report_id), ("patient_id", patient_id)):
+            if value is not None and (
+                not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9.-]{1,64}", value)
+            ):
+                raise ValueError(f"{field} must be a valid FHIR resource ID")
+        resource_id = report_id if report_id is not None else str(uuid.uuid4())
+        if issued_dt is None:
+            issued_dt = datetime.now(timezone.utc)
+        if not isinstance(issued_dt, datetime) or issued_dt.utcoffset() is None:
+            raise ValueError("issued_dt must be a timezone-aware datetime")
+        issued = issued_dt.astimezone(timezone.utc).isoformat()
         loinc = _loinc_for_modality(report.modality)
 
         contained_obs = _build_contained_observations(report)
@@ -167,6 +177,8 @@ class FHIRExporter:
         # Extension: structured sections
         section_extensions = []
         for section in report.sections:
+            if not section.raw_text.strip():
+                continue
             section_extensions.append({
                 "url": "http://example.org/fhir/StructureDefinition/report-section",
                 "extension": [
