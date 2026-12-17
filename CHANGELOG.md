@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Add `examples/research_workflow.ipynb`, an end-to-end research notebook on
+  synthetic reports. No library changes.
+
 ## [0.9.0] - 2026-12-16
 
 - Publish the 73-check audit, 32 labeled comparison pairs, scoring scripts and
