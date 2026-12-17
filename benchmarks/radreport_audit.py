@@ -1,7 +1,7 @@
 """Read-only RadReport challenge set. Python 3.9+.
 Run with python radreport_audit.py. Optionally add --negex Annotations-1-120.txt
 or --speed benchmarks/synthetic_followup.json. Only synthetic cases are printed.
-Compare the same script in environments with radreport==0.7.2 and ==0.8.0.
+Compare the same script in environments with radreport==0.8.1 and ==0.9.0.
 Checks are expectations for review, not estimates of clinical accuracy.
 """
 import argparse

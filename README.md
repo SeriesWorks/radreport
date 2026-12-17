@@ -95,6 +95,12 @@ See the [Python API reference](https://github.com/SeriesWorks/radreport/blob/mai
 The [follow-up benchmarks](https://github.com/SeriesWorks/radreport/blob/main/benchmarks/README.md) cover chest X-rays and multiple
 other report types and include a protocol for measuring reviewer time.
 
+The [0.9.0 reliability evaluation](https://github.com/SeriesWorks/radreport/blob/main/benchmarks/RELIABILITY.md)
+compares 32 synthetic report pairs. Exact matches rose from 16/32 on 0.8.1
+to 30/32 on the first revised run and 32/32 after two targeted fixes.
+The published cases and outputs show where the rules failed. This small
+development set cannot estimate clinical accuracy.
+
 ## Use and limitations
 
 Radreport accepts plain text. Rules and terminology are tuned for English, and

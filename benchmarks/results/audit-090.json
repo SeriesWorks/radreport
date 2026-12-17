@@ -1,0 +1,702 @@
+{
+  "version": "0.9.0",
+  "checks": [
+    {
+      "group": "scope",
+      "case": "No CT follow-up is indicated and MRI in 6 months is recommended.",
+      "expected": [
+        "MRI"
+      ],
+      "actual": [
+        "MRI"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "Recommend CT in 6 months and MRI in 3 months is not required.",
+      "expected": [
+        "CT"
+      ],
+      "actual": [
+        "CT"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "Do not obtain CT in 3 months and MRI in 6 months.",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "Obtain CT in 3 months and MRI in 6 months.",
+      "expected": [
+        "CT",
+        "MRI"
+      ],
+      "actual": [
+        "CT",
+        "MRI"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "No CT follow-up is indicated. MRI in 6 months is recommended.",
+      "expected": [
+        "MRI"
+      ],
+      "actual": [
+        "MRI"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "No MRI follow-up is indicated and CT in 6 months is recommended.",
+      "expected": [
+        "CT"
+      ],
+      "actual": [
+        "CT"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "Recommend MRI in 6 months and CT in 3 months is not required.",
+      "expected": [
+        "MRI"
+      ],
+      "actual": [
+        "MRI"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "Do not obtain MRI in 3 months and CT in 6 months.",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "Obtain MRI in 3 months and CT in 6 months.",
+      "expected": [
+        "MRI",
+        "CT"
+      ],
+      "actual": [
+        "MRI",
+        "CT"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "No MRI follow-up is indicated. CT in 6 months is recommended.",
+      "expected": [
+        "CT"
+      ],
+      "actual": [
+        "CT"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "No CT follow-up is indicated and US in 6 months is recommended.",
+      "expected": [
+        "US"
+      ],
+      "actual": [
+        "US"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "Recommend CT in 6 months and US in 3 months is not required.",
+      "expected": [
+        "CT"
+      ],
+      "actual": [
+        "CT"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "Do not obtain CT in 3 months and US in 6 months.",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "Obtain CT in 3 months and US in 6 months.",
+      "expected": [
+        "CT",
+        "US"
+      ],
+      "actual": [
+        "CT",
+        "US"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "No CT follow-up is indicated. US in 6 months is recommended.",
+      "expected": [
+        "US"
+      ],
+      "actual": [
+        "US"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "No MRI follow-up is indicated and US in 6 months is recommended.",
+      "expected": [
+        "US"
+      ],
+      "actual": [
+        "US"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "Recommend MRI in 6 months and US in 3 months is not required.",
+      "expected": [
+        "MRI"
+      ],
+      "actual": [
+        "MRI"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "Do not obtain MRI in 3 months and US in 6 months.",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "Obtain MRI in 3 months and US in 6 months.",
+      "expected": [
+        "MRI",
+        "US"
+      ],
+      "actual": [
+        "MRI",
+        "US"
+      ],
+      "passed": true
+    },
+    {
+      "group": "scope",
+      "case": "No MRI follow-up is indicated. US in 6 months is recommended.",
+      "expected": [
+        "US"
+      ],
+      "actual": [
+        "US"
+      ],
+      "passed": true
+    },
+    {
+      "group": "withdrawn or negative",
+      "case": "Recommend against follow-up CT in 3 months.",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "group": "withdrawn or negative",
+      "case": "Follow-up CT in 3 months has been cancelled.",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "group": "withdrawn or negative",
+      "case": "Repeat CT in 3 months is no longer recommended.",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "group": "withdrawn or negative",
+      "case": "CT in 3 months was recommended but is no longer needed.",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "group": "condition",
+      "case": "If symptoms persist, obtain CT in 3 months and repeat MRI in 6 months.",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "passed": true
+    },
+    {
+      "group": "location",
+      "case": "Findings: café.\r\nImpression: Recommend against MRI in 3 months. MRI in 3 months.",
+      "expected": [
+        [
+          64,
+          80
+        ]
+      ],
+      "actual": [
+        [
+          64,
+          80
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "group": "full titled name",
+      "case": "Dr. Jane Smith",
+      "expected": "[NAME]",
+      "actual": "[NAME]",
+      "passed": true
+    },
+    {
+      "group": "full titled name",
+      "case": "Mr. Jane Smith",
+      "expected": "[NAME]",
+      "actual": "[NAME]",
+      "passed": true
+    },
+    {
+      "group": "full titled name",
+      "case": "Ms. Jane Smith",
+      "expected": "[NAME]",
+      "actual": "[NAME]",
+      "passed": true
+    },
+    {
+      "group": "header name",
+      "case": "Patient Name: Jane Smith",
+      "expected": "Patient Name: [NAME]",
+      "actual": "Patient Name: [NAME]",
+      "passed": true
+    },
+    {
+      "group": "full titled name",
+      "case": "Dr. Alex Green",
+      "expected": "[NAME]",
+      "actual": "[NAME]",
+      "passed": true
+    },
+    {
+      "group": "full titled name",
+      "case": "Mr. Alex Green",
+      "expected": "[NAME]",
+      "actual": "[NAME]",
+      "passed": true
+    },
+    {
+      "group": "full titled name",
+      "case": "Ms. Alex Green",
+      "expected": "[NAME]",
+      "actual": "[NAME]",
+      "passed": true
+    },
+    {
+      "group": "header name",
+      "case": "Patient Name: Alex Green",
+      "expected": "Patient Name: [NAME]",
+      "actual": "Patient Name: [NAME]",
+      "passed": true
+    },
+    {
+      "group": "full titled name",
+      "case": "Dr. Alan Brown",
+      "expected": "[NAME]",
+      "actual": "[NAME]",
+      "passed": true
+    },
+    {
+      "group": "full titled name",
+      "case": "Mr. Alan Brown",
+      "expected": "[NAME]",
+      "actual": "[NAME]",
+      "passed": true
+    },
+    {
+      "group": "full titled name",
+      "case": "Ms. Alan Brown",
+      "expected": "[NAME]",
+      "actual": "[NAME]",
+      "passed": true
+    },
+    {
+      "group": "header name",
+      "case": "Patient Name: Alan Brown",
+      "expected": "Patient Name: [NAME]",
+      "actual": "Patient Name: [NAME]",
+      "passed": true
+    },
+    {
+      "group": "full titled name",
+      "case": "Dr. Jane Example",
+      "expected": "[NAME]",
+      "actual": "[NAME]",
+      "passed": true
+    },
+    {
+      "group": "full titled name",
+      "case": "Mr. Jane Example",
+      "expected": "[NAME]",
+      "actual": "[NAME]",
+      "passed": true
+    },
+    {
+      "group": "full titled name",
+      "case": "Ms. Jane Example",
+      "expected": "[NAME]",
+      "actual": "[NAME]",
+      "passed": true
+    },
+    {
+      "group": "header name",
+      "case": "Patient Name: Jane Example",
+      "expected": "Patient Name: [NAME]",
+      "actual": "Patient Name: [NAME]",
+      "passed": true
+    },
+    {
+      "group": "identifier removed",
+      "case": "MRN: AB1234567",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "identifier removed",
+      "case": "MRN: 12345678",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "identifier removed",
+      "case": "Accession No. 12345678",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "identifier removed",
+      "case": "DOB: 1980/01/01",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "identifier removed",
+      "case": "Phone: (202)555-0100",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "identifier removed",
+      "case": "Phone: (202) 555-0100",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "identifier removed",
+      "case": "MRN: 12345678    Name: Jane Example",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "negated",
+      "case": "No change in small pneumothorax.",
+      "expected": [
+        false
+      ],
+      "actual": [
+        false
+      ],
+      "passed": true
+    },
+    {
+      "group": "negated",
+      "case": "Pneumothorax is not seen.",
+      "expected": [
+        true
+      ],
+      "actual": [
+        true
+      ],
+      "passed": true
+    },
+    {
+      "group": "negated",
+      "case": "No effusion, but a small pneumothorax is present.",
+      "expected": [
+        false
+      ],
+      "actual": [
+        false
+      ],
+      "passed": true
+    },
+    {
+      "group": "negated",
+      "case": "No pneumothorax.",
+      "expected": [
+        true
+      ],
+      "actual": [
+        true
+      ],
+      "passed": true
+    },
+    {
+      "group": "negated",
+      "case": "Pneumothorax present.",
+      "expected": [
+        false
+      ],
+      "actual": [
+        false
+      ],
+      "passed": true
+    },
+    {
+      "group": "measurement mentions",
+      "case": "Mass measures 1.2 × 0.8 cm.",
+      "expected": [
+        [
+          12.0,
+          8.0
+        ]
+      ],
+      "actual": [
+        [
+          12.0,
+          8.0
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "group": "measurement mentions",
+      "case": "Nodule is 8 mm.",
+      "expected": [
+        [
+          8.0
+        ]
+      ],
+      "actual": [
+        [
+          8.0
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "group": "measurement mentions",
+      "case": "Length 2 in.",
+      "expected": [
+        [
+          50.8
+        ]
+      ],
+      "actual": [
+        [
+          50.8
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "group": "measurement mentions",
+      "case": "There are 2 in the right lung.",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "group": "measurement mentions",
+      "case": "Left nodule 5 mm. Right nodule 5 mm.",
+      "expected": [
+        [
+          5.0
+        ],
+        [
+          5.0
+        ]
+      ],
+      "actual": [
+        [
+          5.0
+        ],
+        [
+          5.0
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "group": "section",
+      "case": "Findings: A. Impression: B.",
+      "expected": [
+        "findings",
+        "impression"
+      ],
+      "actual": [
+        "findings",
+        "impression"
+      ],
+      "passed": true
+    },
+    {
+      "group": "section",
+      "case": "FINDINGS\nA\nIMPRESSION\nB",
+      "expected": [
+        "findings",
+        "impression"
+      ],
+      "actual": [
+        "findings",
+        "impression"
+      ],
+      "passed": true
+    },
+    {
+      "group": "section",
+      "case": "Clear.",
+      "expected": [
+        "findings"
+      ],
+      "actual": [
+        "findings"
+      ],
+      "passed": true
+    },
+    {
+      "group": "section",
+      "case": "Impression: A.\nAddendum: B.",
+      "expected": [
+        "impression",
+        "addendum"
+      ],
+      "actual": [
+        "impression",
+        "addendum"
+      ],
+      "passed": true
+    },
+    {
+      "group": "comparison",
+      "case": "Left lung nodule measures 5 mm.",
+      "expected": [
+        "decreased"
+      ],
+      "actual": [
+        "decreased"
+      ],
+      "passed": true
+    },
+    {
+      "group": "comparison",
+      "case": "Left lung nodule measures 5 mm, previously 10 mm.",
+      "expected": [
+        "decreased"
+      ],
+      "actual": [
+        "decreased"
+      ],
+      "passed": true
+    },
+    {
+      "group": "comparison",
+      "case": "Left lung nodule measures 1 cm.",
+      "expected": [
+        "stable"
+      ],
+      "actual": [
+        "stable"
+      ],
+      "passed": true
+    },
+    {
+      "group": "comparison",
+      "case": "Left lung nodule unchanged. Avoid resolved",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "template",
+      "case": "Indication: lung mass.\nFindings: Normal.",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "group": "template",
+      "case": "Findings: No pneumothorax.",
+      "expected": [
+        "pleura"
+      ],
+      "actual": [
+        "pleura"
+      ],
+      "passed": true
+    },
+    {
+      "group": "FHIR",
+      "case": "attachment round trip",
+      "expected": "Findings:\nImpression: Normal.",
+      "actual": "Findings:\nImpression: Normal.",
+      "passed": true
+    },
+    {
+      "group": "FHIR",
+      "case": "empty string in section extensions",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "group": "FHIR",
+      "case": "reject or normalize invalid issued",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "group": "FHIR",
+      "case": "reject or normalize invalid id",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    }
+  ]
+}

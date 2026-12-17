@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ## [0.9.0] - 2026-12-16
 
+- Publish the 73-check audit, 32 labeled comparison pairs, scoring scripts and
+  pre- and post-fix results in benchmarks/RELIABILITY.md.
 - Separate Addendum and Addenda headers from the original impression. Keep
   follow-up source offsets and scan addenda for critical findings. Review
   conflicting statements manually.

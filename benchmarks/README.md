@@ -1,5 +1,7 @@
 # Follow-up extraction benchmark
 
+See the [0.9.0 reliability evaluation](RELIABILITY.md) for the interval comparison pairs and broader audit.
+
 See the [multimodality evaluation](MULTIMODAL.md) for external CT, MRI,
 ultrasound, mammography, X-ray, angiography, and PET/CT report formats.
 
