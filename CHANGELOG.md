@@ -4,6 +4,22 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-16
+
+- Publish the 73-check audit, 32 labeled comparison pairs, scoring scripts and
+  pre- and post-fix results in benchmarks/RELIABILITY.md.
+- Separate Addendum and Addenda headers from the original impression. Keep
+  follow-up source offsets and scan addenda for critical findings. Review
+  conflicting statements manually.
+- Exclude common quoted historical sizes from interval comparisons in both
+  studies. Parsed measurements still include each source mention.
+- Add the comparison status `unmeasured` for explicit persistence with a unique
+  remaining measured prior. Consumers that enumerate statuses should accept
+  this value. Current size and change fields are null.
+- FHIR export now rejects invalid report and patient resource IDs and naive
+  datetimes with `ValueError`. Supply timezone-aware timestamps or omit them.
+  Export uses UTC and skips blank section extensions.
+
 ## [0.8.1] - 2026-12-16
 
 - Fix partial surname redaction after titles. Recognize additional MRN,

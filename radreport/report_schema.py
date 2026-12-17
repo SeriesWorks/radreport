@@ -155,6 +155,7 @@ class FindingComparison:
       "decreased" — matched, largest dimension shrank past the change thresholds
       "stable"    — matched, change within thresholds (no meaningful interval change)
       "resolved"  — present in the prior study, no match now
+      "unmeasured" — persistence mentioned without a current size
 
     Measurements are the largest dimension of the finding, normalized to mm.
     `delta_mm` and `percent_change` are current relative to prior (positive =

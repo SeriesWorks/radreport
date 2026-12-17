@@ -52,7 +52,7 @@ from .report_schema import (
     TemplateMatch,
 )
 
-__version__ = "0.8.1"
+__version__ = "0.9.0"
 __all__ = [
     "ReportParser",
     "CriticalFindingsDetector",

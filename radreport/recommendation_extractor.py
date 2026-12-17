@@ -456,7 +456,7 @@ class RecommendationExtractor:
         # Keep impression and recommendation sections ahead of supplemental
         # findings so the first result still serves the existing flat export.
         primary = [section for section in report.sections if section.name in {"recommendation", "impression"}]
-        supplemental = [section for section in report.sections if section.name in {"findings", "preamble"}]
+        supplemental = [section for section in report.sections if section.name in {"findings", "preamble", "addendum"}]
         seen: set[str] = set()
         recommendations = []
         candidates = []

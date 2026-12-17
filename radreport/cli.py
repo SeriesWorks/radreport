@@ -161,7 +161,7 @@ examples:
     ap.add_argument("--compare", metavar="PRIOR",
                     help="Compare the input report against a PRIOR study .txt and "
                          "report interval change (new/increased/decreased/stable/"
-                         "resolved). Requires a single input FILE; outputs JSON. "
+                         "resolved/unmeasured). Requires a single input FILE; outputs JSON. "
                          "Use '-' for either the current or the prior report.")
     ap.add_argument("--template", nargs="?", const="auto", metavar="NAME",
                     help="Check report completeness against a structured report "

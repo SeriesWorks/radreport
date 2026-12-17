@@ -30,8 +30,14 @@ result = ReportComparator().compare(p.parse(cur, "CT"), p.parse(pri, "CT"))
 
 ## How matching works
 
-- **Measurable findings only.** A finding must carry an extractable measurement
-  to be tracked. Qualitative statements are out of scope.
+- **Study measurements.** In "5 mm, previously 10 mm", comparison uses 5 mm.
+  Both mentions remain available in the parsed report. Common historical cues
+  are recognized in either study. Review complex timelines manually.
+- **Persistence without a size.** After measured pairs are matched, a phrase
+  like "left lung nodule unchanged" can match a single remaining measured
+  prior. The status is `unmeasured`. Current size, delta and percent change are
+  null. This status does not trigger `has_progression`. Other qualitative
+  descriptions and ambiguous matches can still be missed.
 - **Pairing.** Findings are paired across studies by anatomy and token overlap.
   Each pair must avoid a conflict between explicit `left` and `right` mentions.
   Leftover current findings are labeled `new` and leftover prior findings are

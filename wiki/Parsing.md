@@ -22,7 +22,12 @@ sentence punctuation on the same line.
 | `comparison` | Comparison, Prior Study, Prior Exam, Previous |
 | `findings` | Findings, Findings and Assessment, Observations, Result, Results |
 | `impression` | Impression, Conclusion, Summary, Assessment, Diagnosis |
+| `addendum` | Addendum, Addenda |
 | `recommendation` | Recommendation, Recommendations, Follow-up, Advised |
+
+Addenda retain their own source ranges. Follow-up and critical finding extraction
+scan them separately from the original impression. Review conflicting statements
+manually. An addendum does not automatically replace an earlier statement.
 
 Text before the first header is kept as `preamble`. If no headers are found, the
 whole report is treated as `findings`.

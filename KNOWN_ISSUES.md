@@ -36,14 +36,14 @@ research, integration work, or human review.
 
 ## Interval Change (Prior Comparison)
 
-- **Measurable findings only.** Only findings that carry an extractable
-  measurement are tracked. Purely qualitative change ("more confluent
-  opacities") is out of scope because it cannot be matched reliably from text.
+- **Missing sizes.** Explicit persistence with a unique prior match can yield
+  `unmeasured`. Other qualitative changes may be missed. A `resolved` result
+  only means no match was found. It does not confirm resolution.
 - **Text-based matching.** Findings are paired across studies by anatomy and
   token overlap. Pairs with opposite explicit sides are skipped. Similar
   lesions can still be mismatched, and reworded descriptions can appear as
-  separate `resolved` and `new` results. A measurement of the prior size quoted
-  in a current finding can influence the comparison. Review the original text.
+  separate `resolved` and `new` results. Common historical cues like
+  "previously 10 mm" are filtered, but complex timelines can still be misread. Review the original text.
 - **Generic thresholds.** The default 2 mm / 20% change thresholds are loosely
   RECIST/Fleischner-inspired, **not** a certified implementation of any society
   guideline. Tune them for your workflow.

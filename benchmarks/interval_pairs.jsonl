@@ -1,0 +1,32 @@
+{"id":"01","current":"Right renal cyst measures 6 mm (12 mm previously).","expected":"decreased","mm":6}
+{"id":"02","current":"Right renal cyst 8 mm vs. 12 mm on prior CT.","expected":"decreased","mm":8}
+{"id":"03","current":"Right renal cyst now 0.9 cm versus 1.2 cm previously.","expected":"decreased","mm":9}
+{"id":"04","current":"Right renal cyst measures 9 x 6 mm, down from 12 x 8 mm.","expected":"decreased","mm":9}
+{"id":"05","current":"Right renal cyst previously 12 mm, currently 7 mm.","expected":"decreased","mm":7}
+{"id":"06","current":"Right renal cyst measures 8 mm (prior exam: 12 mm).","expected":"decreased","mm":8}
+{"id":"07","current":"Right renal cyst reduced to 7 mm from 12 mm.","expected":"decreased","mm":7}
+{"id":"08","current":"Right renal cyst now measures 9 mm.\nAddendum: Report reviewed.","expected":"decreased","mm":9}
+{"id":"09","current":"Right renal cyst measures 18 mm, previously 12 mm.","expected":"increased","mm":18}
+{"id":"10","current":"Right renal cyst increased from 12 to 16 mm.","expected":"increased","mm":16}
+{"id":"11","current":"Right renal cyst 1.8 x 1 cm.\nADDENDA: Recommend ultrasound.","expected":"increased","mm":18}
+{"id":"12","current":"Findings: Right renal cyst 17 mm.\nImpression: Interval growth.","expected":"increased","mm":17}
+{"id":"13","current":"Right renal cyst, 12 mm in diameter.","expected":"stable","mm":12}
+{"id":"14","current":"Right renal cyst was 11 mm.","expected":"stable","mm":11}
+{"id":"15","current":"Right renal cyst 13 mm, compared to 12 mm.","expected":"stable","mm":13}
+{"id":"16","current":"Right renal cyst now 1.2 cm (previously 12 mm).","expected":"stable","mm":12}
+{"id":"17","current":"Right renal cyst remains unchanged, no hydronephrosis.","expected":"unmeasured","mm":null}
+{"id":"18","current":"No stone. Stable right renal cyst.","expected":"unmeasured","mm":null}
+{"id":"19","current":"Right renal cyst persists without significant change.","expected":"unmeasured","mm":null}
+{"id":"20","current":"Right renal cyst again seen.","expected":"unmeasured","mm":null}
+{"id":"21","current":"No interval change in right renal cyst.","expected":"unmeasured","mm":null}
+{"id":"22","current":"Right renal cyst is still present.","expected":"unmeasured","mm":null}
+{"id":"23","current":"Right renal cyst not seen today.","expected":"resolved","mm":null}
+{"id":"24","current":"Right renal cyst no longer persists.","expected":"resolved","mm":null}
+{"id":"25","current":"Right renal cyst has resolved. Stable liver cyst.","expected":"resolved","mm":null}
+{"id":"26","current":"Right renal cyst absent. Stable left renal cyst.","expected":"resolved","mm":null}
+{"id":"27","current":"The right renal cyst has resolved, stable left adrenal mass.","expected":"resolved","mm":null}
+{"id":"28","current":"Right renal cyst no longer visible. No persistent cyst.","expected":"resolved","mm":null}
+{"id":"29","current":"Right renal cyst measures 8 mm compared with 12 mm.\nAddendum: Images reviewed.","expected":"decreased","mm":8}
+{"id":"30","current":"Stable right renal cyst.\nAddendum: No further imaging required.","expected":"unmeasured","mm":null}
+{"id":"31","current":"Right renal cyst is 12 mm. Addendum: No other changes.","expected":"stable","mm":12}
+{"id":"32","current":"Right renal cyst 0.8 cm (1.2 cm on the previous study).","expected":"decreased","mm":8}

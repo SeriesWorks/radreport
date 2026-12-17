@@ -1,17 +1,21 @@
 # FHIR Export
 
-`FHIRExporter` outputs a valid FHIR R4 `DiagnosticReport` resource as a plain
-Python dict, ready to serialize and load into any FHIR server.
+`FHIRExporter` produces a FHIR R4 `DiagnosticReport` resource as a plain
+Python dict. Validate against your receiving system’s profile before use.
+Supply bare resource IDs of 1 to 64 ASCII letters, digits, dots or hyphens.
+Invalid IDs and timezone-naive timestamps raise `ValueError`. Timestamps are
+serialized in UTC. Blank sections are omitted from extensions while the
+attachment retains the full input.
 
 ```python
-from datetime import datetime
+from datetime import datetime, timezone
 from radreport import FHIRExporter
 
 fhir = FHIRExporter().export(
     report,
     patient_id="pt-001",       # optional: links to a FHIR Patient
     report_id="rpt-20240315",  # optional: custom resource ID (else a UUID)
-    issued_dt=datetime.now(),  # optional: defaults to UTC now
+    issued_dt=datetime.now(timezone.utc),  # optional: defaults to UTC now
 )
 ```
 
