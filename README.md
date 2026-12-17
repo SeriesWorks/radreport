@@ -92,6 +92,12 @@ and output formats.
 See the [Python API reference](https://github.com/SeriesWorks/radreport/blob/main/wiki/API-Reference.md) and the runnable
 [synthetic end-to-end example](https://github.com/SeriesWorks/radreport/blob/main/examples/full_pipeline.py).
 
+On a [separate MTSamples screen](https://github.com/SeriesWorks/radreport/blob/main/benchmarks/MTSAMPLES.md),
+0.9.0 found 14 of 20 explicit imaging recommendations and flagged none of
+147 labeled negatives, ahead of keyword and supervised baselines. Four of the
+six misses came from headings flattened into commas, which left those reports
+unread. Labels are provisional and AI-assigned, not radiologist-adjudicated.
+
 The [follow-up benchmarks](https://github.com/SeriesWorks/radreport/blob/main/benchmarks/README.md) cover chest X-rays and multiple
 other report types and include a protocol for measuring reviewer time.
 

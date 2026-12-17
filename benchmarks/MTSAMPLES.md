@@ -43,3 +43,114 @@ lowercase word unigrams and bigrams, default TF-IDF, L2 regularization,
 C=1, max_iter=1000, and the default 0.5 decision boundary. No tuning.
 Report TP, FP, FN, TN, precision, recall and F1, plus errors by source ID.
 Fail the run on missing data or extraction errors. Keep library rules fixed.
+
+## Results (run after the labels above were committed)
+
+The protocol section above is unchanged since the labels were frozen in
+commit `4453383`. Everything below was added afterwards. Library rules were
+not modified: `radreport/` is identical to the 0.9.0 release (`160dfcb`).
+
+173 reports: 20 yes, 147 no, 6 unclear. Primary analysis excludes unclear
+(167 reports). Full per-ID output: [`results/mtsamples-090.json`](results/mtsamples-090.json).
+
+| Method | TP | FP | FN | TN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| RadReport 0.9.0 | 14 | 0 | 6 | 147 | 1.000 | 0.700 | 0.824 |
+| RadReport incl. review candidates | 14 | 1 | 6 | 146 | 0.933 | 0.700 | 0.800 |
+| `follow[- ]?up` keyword | 5 | 5 | 15 | 142 | 0.500 | 0.250 | 0.333 |
+| TF-IDF logistic regression (Open-i) | 20 | 135 | 0 | 12 | 0.129 | 1.000 | 0.229 |
+
+Post-hoc 95% Wilson intervals for RadReport: precision 0.785–1.000,
+recall 0.481–0.855. With 20 positives the recall estimate is imprecise.
+
+Sensitivity analyses for the six unclear reports:
+
+| Method | Unclear as positive (F1) | Unclear as negative (F1) |
+|---|---:|---:|
+| RadReport 0.9.0 | 0.791 (P 1.000, R 0.654) | 0.757 (P 0.824, R 0.700) |
+| RadReport incl. candidates | 0.773 | 0.737 |
+| Keyword | 0.488 | 0.286 |
+| Logistic regression | 0.278 | 0.221 |
+
+RadReport called three of the six unclear reports (1497, 1697, 1708). All
+three say "follow-up" for an imaging finding without naming a modality.
+
+### Baselines
+
+The keyword search misses most positives because MTSamples recommendations
+usually name the study ("consider CT", "further evaluation with MRI") and do
+not use the word follow-up. Its five false positives are follow-up mentions
+that do not propose imaging.
+
+The logistic model was trained, as specified, only on 232 Open-i chest X-ray
+reports in which about half are positive. Applied without tuning to longer,
+multi-specialty notes it calls 161 of 173 reports positive. This shows the
+domain shift a small supervised model faces. It is not evidence about
+learned methods trained on in-domain data. No published, maintained
+rule-based follow-up detector was compared in this round.
+
+### Failure analysis
+
+All six missed positives fall into two groups.
+
+**Headings flattened into commas (4 misses: 1489, 1506, 1681, 1704).** The
+source CSV replaces line breaks with commas, so headings appear as
+`,IMPRESSION:,` inside a single line. The 0.9.0 parser only recognises a
+heading at a line start or after sentence punctuation. When the transcription
+begins with a heading such as `HISTORY:` or `TECHNIQUE:`, the whole report is
+filed under that section. The extractor reads only impression,
+recommendation, findings, preamble and addendum text, so nothing in those
+reports is scanned.
+
+Reproduced by `python -m benchmarks.mtsamples ARCHIVE --coverage results/mtsamples-090.json`
+(output: [`results/mtsamples-090-coverage.json`](results/mtsamples-090-coverage.json)):
+
+| Group | Reports | Yes | No | Unclear | TP | FN | FP |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Report text scanned | 134 | 16 | 114 | 4 | 14 | 2 | 0 |
+| No text scanned | 39 | 4 | 33 | 2 | 0 | 4 | 0 |
+
+Every report in this cohort parsed into a single section. Where text was
+scanned, recall was 14/16 (0.875; 95% CI 0.640–0.965). The 33 negatives in
+the unscanned group count as true negatives only because nothing was read,
+so the perfect precision partly reflects coverage, not discrimination.
+
+**Wording not recognised (2 misses: 1707, 1739).** One phrases the study as
+something the finding "can be correlated with" if necessary. The other
+appends a duplex follow-up to a medication plan in a procedure note. The
+0.9.0 rules treat correlation phrasing as comparison and do not read a
+trailing "with a … follow-up" as a proposal.
+
+**False positive with review candidates (1660).** A mammography note leaves
+further assessment of a palpable abnormality to clinical judgement. It is
+surfaced as a review candidate, not a recommendation, as intended.
+
+### What this does and does not show
+
+- Recommendations RadReport makes on this source were correct in all 14
+  calls. Recall is limited mainly by how the parser handles flattened
+  headings. The same failure would occur on any input whose line breaks
+  were removed before parsing.
+- Labels come from one AI reviewer, cue-assisted, without radiologist
+  adjudication. Missed wording could hide additional positives among the 147
+  negatives, which would lower recall further.
+- Per the protocol, no rules were changed in response to these failures. A
+  future fix for flattened headings must be evaluated on a new frozen set,
+  not on this one.
+
+## Reproduce
+
+```bash
+curl --fail --location --output /tmp/mtsamples.zip \
+  https://huggingface.co/datasets/tchebonenko/MedicalTranscriptions/resolve/24ab874d4834cc2559ad5f4bf9de51bbcd937d46/mtsamples.csv.zip
+curl --fail --location --output /tmp/indiana_reports.csv \
+  https://huggingface.co/datasets/sasi2004/chest-xrays-indiana-university/resolve/8d5c73f427234b77fa6d9c4bb2aa162ee08bbc29/indiana_reports.csv
+pip install -e . scikit-learn==1.6.1   # from a checkout of this commit
+python -m benchmarks.mtsamples /tmp/mtsamples.zip /tmp/indiana_reports.csv > results.json
+python -m benchmarks.mtsamples /tmp/mtsamples.zip --coverage results.json
+```
+
+The script checks SHA-256 digests of both inputs and of the label file, and
+fails on any mismatch. Results were produced with scikit-learn 1.6.1;
+repeated runs gave byte-identical output. The RadReport and keyword arms
+were re-run independently for this write-up and matched exactly.
