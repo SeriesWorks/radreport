@@ -76,9 +76,22 @@ _SECOND_SIZE = re.compile(r"\b(?:was|versus|vs\.?|from)\s*$", re.I)
 _TRAILING_HISTORY = re.compile(
     r"\s+(?:previously|formerly|on (?:the )?(?:prior|previous)(?: study| exam| scan)?)\b", re.I
 )
-_PERSISTENCE = re.compile(r"\b(?:unchanged|stable|persists?|persistent|still present)\b", re.I)
+_PERSISTENCE = re.compile(r"\b(?:unchanged|stable|persists?|persistent|still present|again seen)\b", re.I)
 _NO_CHANGE = re.compile(r"\b(?:no|without) (?:significant |interval )?change\b", re.I)
 _NEGATIVE = re.compile(r"\b(?:no|not|without|resolved|absent)\b", re.I)
+
+
+_SITE = re.compile(
+    r"\b(?:renal|kidneys?|hepatic|liver|pulmonary|lungs?|adrenal|pancreatic|pancreas|"
+    r"splenic|spleen|ovarian|ovary|thyroid|breast)\b", re.I,
+)
+_SITE_NAMES = {"renal": "kidney", "kidneys": "kidney", "hepatic": "liver",
+               "pulmonary": "lung", "lungs": "lung", "pancreatic": "pancreas",
+               "splenic": "spleen", "ovarian": "ovary"}
+
+
+def _sites(text: str) -> set[str]:
+    return {_SITE_NAMES.get(word, word) for word in _SITE.findall(text.lower())}
 
 
 def _persistence_clause(text: str) -> Optional[str]:
@@ -264,14 +277,18 @@ class ReportComparator:
         # Only use a qualitative mention when it identifies a unique remaining
         # prior. Anatomy alone or a shared descriptor like "stable" is insufficient.
         for cf in qualitative:
-            terms = _tokens(_PERSISTENCE.sub("", cf.text))
+            sites = _sites(cf.text)
+            terms = _tokens(_SITE.sub("", _PERSISTENCE.sub("", cf.text)))
             if cf.anatomy:
                 terms.discard(cf.anatomy)
             matches = []
             for pi, pf in enumerate(pri_findings):
                 if pi in matched_pri or not terms.intersection(_tokens(pf.text)):
                     continue
-                if cf.anatomy and pf.anatomy and cf.anatomy != pf.anatomy:
+                prior_sites = _sites(pf.text)
+                if sites and prior_sites and sites.isdisjoint(prior_sites):
+                    continue
+                if not sites and cf.anatomy and pf.anatomy and cf.anatomy != pf.anatomy:
                     continue
                 score = _match_score(cf, pf)
                 if score is not None and score >= self.min_match_score:

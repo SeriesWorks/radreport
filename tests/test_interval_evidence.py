@@ -94,3 +94,11 @@ def test_unrelated_negative_does_not_negate_persistence():
 def test_other_stable_finding_does_not_establish_persistence():
     result = compare("Left lung nodule resolved, stable right adrenal nodule.")
     assert not result.by_status("unmeasured")
+
+
+def test_repeat_mention_and_unrelated_organ():
+    prior = "Right renal cyst 12 mm."
+    assert compare("Right renal cyst again seen.", prior).by_status("unmeasured")
+    assert compare("Right renal cyst resolved. Stable liver cyst.", prior).by_status("resolved")
+    assert compare("Right kidney cyst unchanged.", prior).by_status("unmeasured")
+    assert not compare("Right renal mass unchanged.", prior).by_status("unmeasured")
