@@ -42,6 +42,13 @@ _MEASUREMENT = re.compile(
     re.IGNORECASE,
 )
 
+# A count followed by a location ("2 in the right lung") is not an
+# inch measurement. Preserve standalone inch units.
+_IN_LOCATION = re.compile(
+    r"\s+(?:the|a|an|each|both|either|total|number|all|left|right|segment|"
+    r"series|image|view|this|that|these|those)\b", re.IGNORECASE,
+)
+
 # Anatomy subsection keywords for finding-level parsing
 ANATOMY_KEYWORDS = [
     "lung", "lungs", "heart", "cardiac", "mediastinum", "pleura", "pleural",
@@ -68,15 +75,14 @@ def _normalize_measurement(value: float, unit: str) -> float:
 def _extract_measurements(text: str) -> list[Measurement]:
     """Extract and normalize all measurements from a text block."""
     measurements = []
-    seen = set()
 
     for match in _MEASUREMENT.finditer(text):
         raw = match.group()
-        if raw in seen:
-            continue
-        seen.add(raw)
-
         unit = match["unit"].lower()
+        if unit == "in" and _IN_LOCATION.match(text, match.end()):
+            continue
+        # Each regex match represents a separate source mention, even if
+        # two distinct lesions have exactly the same dimensions.
         dimensions = re.split(_DIMENSION_SEPARATOR, match["dimensions"])
         measurements.append(Measurement(
             raw=raw,

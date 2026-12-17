@@ -67,7 +67,22 @@ _FOLLOW_UP = re.compile(r"\b(?:follow(?:ed)?[- ]?ups?|surveillance|repeat)\b", r
 _FOLLOW_TO_RESOLUTION = re.compile(
     r"\bfollow(?:ing)?\s+(?:(?:this|the)\s+)?(?:\w+\s+){1,4}to resolution\b", re.IGNORECASE,
 )
+_WITHDRAWN = (
+    r"(?:no longer (?:needed|required|recommended|indicated|necessary|planned|advised)|"
+    r"cancelled|canceled|withdrawn|rescinded)"
+)
+_SHARED_PROHIBITION = re.compile(
+    r"^(?:(?:we|i)\s+)?(?:do not|never|recommend against|advise against)\b", re.IGNORECASE,
+)
+_SEPARATE_PLAN = re.compile(
+    r"\bis\s+(?:not\s+)?(?:recommended|advised|needed|indicated|required|planned|scheduled)\b", re.IGNORECASE,
+)
+_SHARED_NEGATIVE_END = re.compile(
+    rf"\b(?:are|were|have been)\s+(?:not (?:recommended|needed|indicated|required|advised|necessary)|{_WITHDRAWN})\b",
+    re.IGNORECASE,
+)
 _NEGATED = re.compile(
+    rf"\b{_WITHDRAWN}\b|"
     r"\b(?:recommend(?:s|ed|ing)?|advis(?:e|es|ed|ing))\s+against\b|"
     r"\bno\s+(?:(?:further|additional|routine|immediate|short[- ]term)\s+)*"
     r"(?:follow[- ]?up|surveillance|repeat|imaging|need (?:for|to))\b|"
@@ -195,7 +210,9 @@ _NEXT_PERIOD = re.compile(r"\bnext\s+(day|week|month|year)\b", re.IGNORECASE)
 _BOUNDARY = re.compile(
     r"(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bapprox\.)(?<!\bvs\.)(?<=[.!?])\s+|;[ \t]*|\n[ \t]*\n|"
     r"\n(?=[ \t]*(?:[-*•][ \t]|\d+[.)][ \t]|(?:recommend|consider|obtain|repeat)\b))|"
-    r"(?:,\s*|\s+)\b(?:but|however|instead|alternatively)\b[ ,]*|"
+    # Keep a retraction attached to the plan it withdraws.
+    rf"(?:,\s*|\s+)\b(?:but|however|instead|alternatively)\b"
+    rf"(?![ ,]+(?:it )?(?:is |was |has been )?{_WITHDRAWN}\b)[ ,]*|"
     r"\s+and\s+(?=(?:then\s+)?(?:recommend|consider|obtain|repeat|schedule|arrange)\b|"
     r"follow[- ]?up\s+to\s+resolution\b)",
     re.IGNORECASE,
@@ -277,9 +294,9 @@ def _recommendation(text: str, section_name: str, report_modality: Optional[str]
     if _is_negated(action):
         return None
 
-    modalities = _modality_options(action)
     interval, future_time = _extract_interval(action)
     forward_action = _FORWARD_ACTION.search(action)
+    modalities = _modality_options(action)
     target = action[forward_action.end():] if forward_action else action
     proposal = _PROPOSAL.search(action)
     follow_up = _FOLLOW_UP.search(action)
@@ -366,40 +383,55 @@ def _recommendation(text: str, section_name: str, report_modality: Optional[str]
 
 
 def _sentences(text: str) -> Iterator[tuple[int, str, bool]]:
-    """Carry a leading condition or prohibition across coordinated actions."""
+    """Only propagate shared scope here. Individual tests may disagree."""
     start = 0
-    conditional = negated = False
+    conditional = prohibited = False
     for boundary in _BOUNDARY.finditer(text):
         sentence = text[start:boundary.start()]
-        conditional = conditional or bool(_CONDITIONAL_PREFIX.match(sentence.strip()))
         action = _CONDITIONAL_PREFIX.sub("", sentence.strip(), count=1)
-        negated = negated or _is_negated(action)
-        if not negated:
+        conditional = conditional or bool(_CONDITIONAL_PREFIX.match(sentence.strip()))
+        if not prohibited:
             yield start, sentence, conditional
-        if boundary.group().strip().lower() != "and":
-            conditional = negated = False
-        elif negated and action:
-            # A negative observation followed by a new directive is independent.
-            negated = bool(re.match(r"(?:do not|never|recommend against|advise against)\b",
-                                    action, re.IGNORECASE))
+        if boundary.group().strip().lower() == "and":
+            prohibited = prohibited or bool(_SHARED_PROHIBITION.match(action))
+        else:
+            conditional = prohibited = False
         start = boundary.end()
-    sentence = text[start:]
-    if not negated and not _is_negated(_CONDITIONAL_PREFIX.sub("", sentence.strip(), count=1)):
+    if not prohibited:
+        sentence = text[start:]
         yield start, sentence, conditional or bool(_CONDITIONAL_PREFIX.match(sentence.strip()))
 
 
 def _clauses(text: str):
     """Track offsets while splitting, even when a negated phrase repeats."""
     for offset, sentence, conditional in _sentences(text):
+        action = _CONDITIONAL_PREFIX.sub("", sentence.strip(), count=1)
+        # "Do not obtain CT and MRI" and "CT and MRI are not needed"
+        # govern the entire list. Singular predicates belong to their own test.
+        if _SHARED_NEGATIVE_END.search(action):
+            continue
+        prohibited = bool(_SHARED_PROHIBITION.match(action))
+        if action.lower().startswith("no ") and _MODALITIES.match(action[3:]):
+            # A negative observation may precede a separate active instruction.
+            prohibited = not (_FORWARD_ACTION.search(action) or _NEGATED_TEST.search(action))
         start = 0
         for join in _JOINED_TEST.finditer(sentence):
             left = sentence[start:join.start()]
             right = sentence[join.end():]
             target = _HEADED_STUDY_PREFIX.sub("", right, count=1)
-            if _MODALITIES.search(left) and _MODALITIES.match(target) and _extract_interval(right)[1]:
+            if not (_MODALITIES.search(left) and _MODALITIES.match(target)):
+                continue
+            # A new predicate can establish a plan even without a time interval.
+            independent = _SEPARATE_PLAN.search(right)
+            if not independent and not _extract_interval(right)[1]:
+                continue
+            if not prohibited:
                 yield offset + start, left, conditional
-                start = join.end()
-        yield offset + start, sentence[start:], conditional
+            if independent:
+                prohibited = False
+            start = join.end()
+        if not prohibited:
+            yield offset + start, sentence[start:], conditional
 
 
 def _located_clauses(report: ParsedReport, section: ReportSection):

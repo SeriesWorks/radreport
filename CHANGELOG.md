@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-16
+
+- Fix partial surname redaction after titles. Recognize additional MRN,
+  accession, phone, date and multi-field header formats. Review output before
+  sharing it, as other identifiers can still be missed.
+- Restore positive follow-up instructions next to a separately negated test.
+  Preserve shared prohibitions and suppress common cancellation wording.
+- Recognize trailing negation, contrast and stability cues in critical findings.
+  Exclude indication-only reports from active findings. Uncertain mentions
+  remain visible for review and do not establish that a finding is present.
+- Count repeated measurement mentions separately, including identical sizes
+  in the same section. This can increase measurement_count. Exclude common
+  location phrases such as “2 in the right lung” from inch conversion.
+
 ## [0.8.0] - 2026-12-15
 
 - Preserve negation and conditional wording across coordinated imaging plans.

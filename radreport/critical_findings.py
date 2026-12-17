@@ -81,9 +81,10 @@ CRITICAL_TERMS: dict[str, tuple[str, str]] = {
 
 # Negation phrases — if a finding is preceded by these, mark as negated
 NEGATION_PHRASES = [
-    r"no\s+",
-    r"no\s+evidence\s+of\s+",
-    r"no\s+acute\s+",
+    # "No change in X" describes X as stable. In "no change in X, Y
+    # or Z", the stability cue alone cannot establish Y or Z as present.
+    r"\bno\s+(?!(?:(?:significant|interval|appreciable|substantial|new)\s+)*"
+    r"(?:change|progression|improvement|increase|decrease|resolution)\b[^,]*$)",
     r"without\s+",
     r"absence\s+of\s+",
     r"negative\s+for\s+",
@@ -96,35 +97,30 @@ NEGATION_PHRASES = [
 
 NEGATION_WINDOW = 60  # max characters to look back for negation context
 
-# Sentence boundary just before the match. Negation is scoped to the current
-# sentence so a negation in a *previous* sentence cannot suppress a finding in
-# the current one (e.g. "No acute hemorrhage. Large subdural hematoma present.").
-_SENTENCE_BOUNDARY = re.compile(r"[.!?\n]")
+# Contrast starts a new assertion, but a comma alone can be part of a
+# negated list ("no effusion, pneumothorax or consolidation").
+_SCOPE_BOUNDARY = re.compile(r"[.!?;\n]|\b(?:but|however|although|yet|except|whereas)\b", re.I)
+_NEGATED_AFTER = re.compile(
+    r"[ \t]+(?:(?:is|are|was|were|has been|have been)[ \t]+)?"
+    r"(?:not (?:seen|identified|visualized|present|detected|demonstrated|evident)|"
+    r"absent|ruled out|no longer (?:seen|present|identified|visualized))\b", re.I,
+)
+_UNCERTAIN = re.compile(
+    r"\b(?:cannot|can not|can't|could not|unable to)\s+(?:entirely\s+)?(?:exclude|rule out)\b"
+    r"|\b(?:possible|possibly|suspected|questionable)\b", re.I,
+)
 
 
 def _is_negated(text: str, match_start: int) -> bool:
-    """
-    Check if a matched term is preceded by a negation phrase.
+    """Evaluate cues before a mention in its own clause."""
+    preceding = _SCOPE_BOUNDARY.split(text[max(0, match_start - NEGATION_WINDOW):match_start])[-1]
+    # Uncertain mentions must remain available for review.
+    preceding = _UNCERTAIN.split(preceding)[-1].lower()
+    return any(re.search(phrase, preceding) for phrase in NEGATION_PHRASES)
 
-    The look-back window is bounded by both NEGATION_WINDOW characters *and* the
-    start of the current sentence, whichever is closer. Scoping to the sentence
-    prevents a negation from a previous sentence from wrongly negating a real
-    finding — a false-negative that would suppress a critical alert.
-    """
-    char_window_start = max(0, match_start - NEGATION_WINDOW)
 
-    # Find the start of the current sentence (after the last boundary char).
-    sentence_start = 0
-    for m in _SENTENCE_BOUNDARY.finditer(text, 0, match_start):
-        sentence_start = m.end()
-
-    window_start = max(char_window_start, sentence_start)
-    preceding = text[window_start:match_start].lower()
-
-    for phrase in NEGATION_PHRASES:
-        if re.search(phrase, preceding):
-            return True
-    return False
+def _mention_negated(text: str, match: re.Match) -> bool:
+    return _is_negated(text, match.start()) or bool(_NEGATED_AFTER.match(text, match.end()))
 
 
 def _get_sentence_context(text: str, match_start: int, match_end: int) -> str:
@@ -169,8 +165,8 @@ class CriticalFindingsDetector:
             if section.name in target_sections:
                 scan_text_parts.append(section.raw_text)
 
-        # Fallback: scan full text if no structured sections
-        scan_text = "\n".join(scan_text_parts) if scan_text_parts else report.raw_text
+        # An indication-only report is a question, not a finding.
+        scan_text = "\n".join(scan_text_parts) if report.sections else report.raw_text
 
         findings: list[CriticalFinding] = []
 
@@ -188,7 +184,7 @@ class CriticalFindingsDetector:
 
             active_match = None
             for match in matches:
-                if not _is_negated(scan_text, match.start()):
+                if not _mention_negated(scan_text, match):
                     active_match = match
                     break
 

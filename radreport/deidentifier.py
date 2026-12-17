@@ -60,6 +60,11 @@ _MONTHS = (
     r"Jul(?:y)?|Aug(?:ust)?|Sep(?:t|tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?"
 )
 
+# An initial must end at a token boundary. Do not consume the first
+# letter of a surname as an optional middle initial.
+_NAME_WORD = r"[A-ZÀ-ÖØ-Þ](?=[^\s.,:]*[a-zà-öø-ÿ])[^\W\d_]*(?:['’-][^\W\d_]+)*\b"
+_INITIAL = r"[A-Z]\b\.?"
+
 _RULES: dict[str, list[re.Pattern]] = {
     "ssn": [
         re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
@@ -67,21 +72,21 @@ _RULES: dict[str, list[re.Pattern]] = {
     "mrn": [
         # "MRN: 12345678", "Medical Record Number 12345678", "MRN# 1234567"
         re.compile(
-            r"\b(?:MRN|medical\s+record\s+(?:number|no|#))\s*[:#]?\s*[A-Z]?\d[\d-]{4,}\b",
+            r"\b(?:MRN|medical\s+record\s+(?:number|no\.?|#))\s*[:#]?\s*[A-Z]{0,3}\d[\d-]{4,}\b",
             re.IGNORECASE,
         ),
     ],
     "accession": [
         # "Accession: A12345678", "Acc # 12345678", "Accession Number 12345678"
         re.compile(
-            r"\b(?:accession(?:\s+(?:number|no|#))?|acc\s*#)\s*[:#]?\s*[A-Z]{0,3}\d[\d-]{4,}\b",
+            r"\b(?:accession(?:\s+(?:number|no\.?|#))?|acc\s*#)\s*[:#]?\s*[A-Z]{0,3}\d[\d-]{4,}\b",
             re.IGNORECASE,
         ),
     ],
     "phone": [
         # (555) 123-4567 / 555-123-4567 / 555.123.4567 / +1 555 123 4567
         re.compile(
-            r"(?<!\d)(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]\d{3}[\s.-]\d{4}(?!\d)"
+            r"(?<!\d)(?:\+?1[\s.-]?)?(?:\(\d{3}\)[\s.-]?|\d{3}[\s.-])\d{3}[\s.-]\d{4}(?!\d)"
         ),
     ],
     "email": [
@@ -96,7 +101,7 @@ _RULES: dict[str, list[re.Pattern]] = {
     "date": [
         # 03/10/2024, 3-10-24, 2024-03-10
         re.compile(r"\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b"),
-        re.compile(r"\b\d{4}-\d{1,2}-\d{1,2}\b"),
+        re.compile(r"\b\d{4}[/-]\d{1,2}[/-]\d{1,2}\b"),
         # March 5, 2024 / 5 March 2024 / Mar 2024
         re.compile(rf"\b(?:{_MONTHS})\.?\s+\d{{1,2}}(?:st|nd|rd|th)?,?\s+\d{{4}}\b", re.IGNORECASE),
         re.compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{_MONTHS})\.?\s+\d{{4}}\b", re.IGNORECASE),
@@ -118,8 +123,9 @@ _RULES: dict[str, list[re.Pattern]] = {
     "name": [
         # Titled names: Dr. Jane Smith, Mr. John Q. Doe
         re.compile(
-            r"\b(?:Dr|Doctor|Mr|Mrs|Ms|Miss|Prof)\.?\s+"
-            r"[A-Z][a-z]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][a-z]+)?"
+            r"\b(?:Dr|Doctor|Mr|Mrs|Ms|Miss|Prof)\.?[ \t]+"
+            rf"(?:{_NAME_WORD}|{_INITIAL})(?:[ \t]+{_INITIAL})?"
+            rf"(?:[ \t]+(?!(?:Name|Patient|Date|Findings|Impression)\s*:){_NAME_WORD})?"
         ),
         # Header label followed by a value, e.g. "Patient Name: John Doe".
         # Only the value (group 1) is redacted; the label is preserved. The
@@ -127,10 +133,10 @@ _RULES: dict[str, list[re.Pattern]] = {
         # multi-field header line ("Name: Doe    MRN: 123") does not swallow the
         # following fields — those are matched by their own category rules.
         re.compile(
-            r"(?im)^[ \t]*(?:patient(?:\s+name)?|name|physician|"
+            r"(?im)(?:^|[ \t]{2}|\t)[ \t]*(?:patient(?:\s+name)?|name|physician|"
             r"referring(?:\s+physician)?|referred\s+by|dictated\s+by|"
             r"signed\s+by|attending|resident|technologist)\s*:[ \t]*"
-            r"([^\n]+?)(?=\s{2,}|$)"
+            r"([^\r\n]+?)(?=[ \t]{2}|\t|\r?$)"
         ),
     ],
 }
