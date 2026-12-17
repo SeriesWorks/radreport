@@ -1,7 +1,7 @@
 """
 Interval-change detector: compares a current radiology report against a prior
 study and classifies each trackable finding as new / increased / decreased /
-stable / resolved.
+stable / resolved / unmeasured.
 
 This answers the single most common question asked of a follow-up study:
 *is the lesion growing?* Tumor-response assessment (RECIST-style) and nodule
@@ -15,8 +15,8 @@ from. No ML, no embeddings, no external service.
 
 Scope: the comparator tracks *measurable* findings — findings that carry an
 extractable measurement (nodules, masses, lymph nodes, effusions with a size).
-Unmeasured qualitative statements are intentionally out of scope because they
-cannot be matched reliably from text alone.
+Explicit persistence without a size can qualify an unmatched prior finding
+for review. Other qualitative statements are outside the comparison scope.
 
 IMPORTANT: Interval-change classification is decision support for human review,
 not a substitute for a radiologist directly comparing the images. Thresholds are
@@ -24,6 +24,7 @@ generic defaults, not a specific society guideline.
 """
 
 import re
+from dataclasses import replace
 from typing import Optional
 
 from .report_schema import ParsedReport, Finding, FindingComparison, ComparisonResult
@@ -65,9 +66,38 @@ def _jaccard(a: set[str], b: set[str]) -> float:
     return inter / union if union else 0.0
 
 
-def _trackable_findings(report: ParsedReport) -> list[Finding]:
+_HISTORICAL_SIZE = re.compile(
+    r"\b(?:previously|formerly|prior|compared (?:to|with)|"
+    r"(?:decreased|increased|down|up) from)"
+    r"(?:\s+(?:measuring|measured|measures|was|of|size|at|approximately|about))*"
+    r"[\s:~]*$", re.I,
+)
+_WAS_SIZE = re.compile(r"\bwas\s*$", re.I)
+_PERSISTENCE = re.compile(r"\b(?:unchanged|stable|persists?|persistent|still present)\b", re.I)
+_NEGATIVE = re.compile(r"\b(?:no|not|without|resolved|absent)\b", re.I)
+
+
+def _study_measurements(finding: Finding) -> Finding:
+    """Exclude quoted earlier sizes from comparison only, retaining the source."""
+    offset = 0
+    sizes = []
+    for size in finding.measurements:
+        start = finding.text.find(size.raw, offset)
+        if start >= 0:
+            prefix = finding.text[offset:start]
+            offset = start + len(size.raw)
+            # "was 5 mm" alone can describe this study. Only interpret
+            # "was" as retrospective when it follows another size.
+            if _HISTORICAL_SIZE.search(prefix) or (sizes and _WAS_SIZE.search(prefix)):
+                continue
+        if size.dimensions_mm:
+            sizes.append(size)
+    return replace(finding, measurements=sizes)
+
+
+def _trackable_findings(report: ParsedReport, *, include_persistent: bool = False) -> list[Finding]:
     """
-    Findings that carry a measurement, drawn from findings + impression sections.
+    Measured findings and optionally explicit persistence without a size.
     Deduplicated by text so a lesion repeated across sections is tracked once.
     """
     out: list[Finding] = []
@@ -76,7 +106,10 @@ def _trackable_findings(report: ParsedReport) -> list[Finding]:
         if section.name not in ("findings", "impression"):
             continue
         for f in section.findings:
-            if not any(measurement.dimensions_mm for measurement in f.measurements):
+            f = _study_measurements(f)
+            if not f.measurements and not (
+                include_persistent and _PERSISTENCE.search(f.text) and not _NEGATIVE.search(f.text)
+            ):
                 continue
             key = f.text.strip().lower()
             if key in seen:
@@ -154,9 +187,12 @@ class ReportComparator:
 
         Matching is greedy and one-to-one: the highest-scoring current/prior
         pairs above `min_match_score` are locked in first; leftovers on the
-        current side become "new" and leftovers on the prior side "resolved".
+        current side become "new" and prior leftovers "resolved" unless a unique
+        persistence mention supports "unmeasured".
         """
-        cur_findings = _trackable_findings(current)
+        current_items = _trackable_findings(current, include_persistent=True)
+        cur_findings = [f for f in current_items if f.measurements]
+        qualitative = [f for f in current_items if not f.measurements]
         pri_findings = _trackable_findings(prior)
 
         # Score every cross pair, then greedily accept best matches first.
@@ -207,6 +243,29 @@ class ReportComparator:
                 current_mm=_largest_mm(cf),
             ))
 
+        # Only use a qualitative mention when it identifies a unique remaining
+        # prior. Anatomy alone or a shared descriptor like "stable" is insufficient.
+        for cf in qualitative:
+            terms = _tokens(_PERSISTENCE.sub("", cf.text))
+            if cf.anatomy:
+                terms.discard(cf.anatomy)
+            matches = []
+            for pi, pf in enumerate(pri_findings):
+                if pi in matched_pri or not terms.intersection(_tokens(pf.text)):
+                    continue
+                score = _match_score(cf, pf)
+                if score is not None and score >= self.min_match_score:
+                    matches.append((pi, score))
+            if len(matches) == 1:
+                pi, score = matches[0]
+                pf = pri_findings[pi]
+                matched_pri.add(pi)
+                comparisons.append(FindingComparison(
+                    status="unmeasured", anatomy=cf.anatomy or pf.anatomy,
+                    current_text=cf.text, prior_text=pf.text,
+                    prior_mm=_largest_mm(pf), match_score=round(score, 3),
+                ))
+
         # Unmatched prior → resolved
         for pi, pf in enumerate(pri_findings):
             if pi in matched_pri:
@@ -220,7 +279,7 @@ class ReportComparator:
 
         # Order: worrying first (new, increased), then stable/decreased, resolved last
         status_order = {
-            "increased": 0, "new": 1, "decreased": 2, "stable": 3, "resolved": 4,
+            "increased": 0, "new": 1, "decreased": 2, "stable": 3, "unmeasured": 4, "resolved": 5,
         }
         comparisons.sort(key=lambda c: status_order.get(c.status, 9))
         return ComparisonResult(comparisons=comparisons)
