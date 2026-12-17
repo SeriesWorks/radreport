@@ -30,6 +30,7 @@ SECTION_PATTERNS = {
             r"(?:the[ \t]+)?(?:ct|mri|ultrasound|radiograph)[ \t]+(?:\w+[ \t]+){0,8}(?:shows|demonstrates)"
         ),
         "impression": r"impressions?|conclusions?|summary|assessment|diagnosis",
+        "addendum": r"addendum|addenda",
         "recommendation": r"recommendations?|follow[- ]?up|advised",
     }.items()
 }

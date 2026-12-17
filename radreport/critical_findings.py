@@ -158,7 +158,7 @@ class CriticalFindingsDetector:
             The same ParsedReport with critical_findings populated.
         """
         # Focus on clinically meaningful sections
-        target_sections = {"findings", "impression", "preamble"}
+        target_sections = {"findings", "impression", "preamble", "addendum"}
         scan_text_parts = []
 
         for section in report.sections:
