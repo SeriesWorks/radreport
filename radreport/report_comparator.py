@@ -67,14 +67,27 @@ def _jaccard(a: set[str], b: set[str]) -> float:
 
 
 _HISTORICAL_SIZE = re.compile(
-    r"\b(?:previously|formerly|prior|compared (?:to|with)|"
+    r"\b(?:previously|formerly|prior(?: exam| study)?|compared (?:to|with)|"
     r"(?:decreased|increased|down|up) from)"
     r"(?:\s+(?:measuring|measured|measures|was|of|size|at|approximately|about))*"
     r"[\s:~]*$", re.I,
 )
-_WAS_SIZE = re.compile(r"\bwas\s*$", re.I)
+_SECOND_SIZE = re.compile(r"\b(?:was|versus|vs\.?|from)\s*$", re.I)
+_TRAILING_HISTORY = re.compile(
+    r"\s+(?:previously|formerly|on (?:the )?(?:prior|previous)(?: study| exam| scan)?)\b", re.I
+)
 _PERSISTENCE = re.compile(r"\b(?:unchanged|stable|persists?|persistent|still present)\b", re.I)
+_NO_CHANGE = re.compile(r"\b(?:no|without) (?:significant |interval )?change\b", re.I)
 _NEGATIVE = re.compile(r"\b(?:no|not|without|resolved|absent)\b", re.I)
+
+
+def _persistence_clause(text: str) -> Optional[str]:
+    # A separate negative clause need not negate the persistence cue.
+    for clause in re.split(r"[,;]|\band\b", text, flags=re.I):
+        normalized = _NO_CHANGE.sub("unchanged", clause)
+        if _PERSISTENCE.search(normalized) and not _NEGATIVE.search(normalized):
+            return clause.strip()
+    return None
 
 
 def _study_measurements(finding: Finding) -> Finding:
@@ -86,9 +99,10 @@ def _study_measurements(finding: Finding) -> Finding:
         if start >= 0:
             prefix = finding.text[offset:start]
             offset = start + len(size.raw)
-            # "was 5 mm" alone can describe this study. Only interpret
-            # "was" as retrospective when it follows another size.
-            if _HISTORICAL_SIZE.search(prefix) or (sizes and _WAS_SIZE.search(prefix)):
+            # Only interpret ambiguous cues like "was" after a current size.
+            if (_HISTORICAL_SIZE.search(prefix)
+                    or (sizes and _SECOND_SIZE.search(prefix))
+                    or _TRAILING_HISTORY.match(finding.text, offset)):
                 continue
         if size.dimensions_mm:
             sizes.append(size)
@@ -107,10 +121,14 @@ def _trackable_findings(report: ParsedReport, *, include_persistent: bool = Fals
             continue
         for f in section.findings:
             f = _study_measurements(f)
-            if not f.measurements and not (
-                include_persistent and _PERSISTENCE.search(f.text) and not _NEGATIVE.search(f.text)
-            ):
-                continue
+            if not f.measurements:
+                if not include_persistent:
+                    continue
+                clause = _persistence_clause(f.text)
+                if not clause:
+                    continue
+                # Match only the persistence clause, not a separate finding.
+                f = replace(f, text=clause)
             key = f.text.strip().lower()
             if key in seen:
                 continue
@@ -252,6 +270,8 @@ class ReportComparator:
             matches = []
             for pi, pf in enumerate(pri_findings):
                 if pi in matched_pri or not terms.intersection(_tokens(pf.text)):
+                    continue
+                if cf.anatomy and pf.anatomy and cf.anatomy != pf.anatomy:
                     continue
                 score = _match_score(cf, pf)
                 if score is not None and score >= self.min_match_score:

@@ -69,3 +69,28 @@ def test_past_tense_and_repeated_sizes(text):
     row, = compare(text).comparisons
     assert row.current_mm == 5
     assert row.status == "decreased"
+
+
+@pytest.mark.parametrize("suffix", ["(10 mm previously)", "versus 10 mm on prior study",
+                                    "vs. 10 mm", "(10 mm on prior CT)"])
+def test_historical_suffixes(suffix):
+    row, = compare(f"Left lung nodule now 5 mm {suffix}.").comparisons
+    assert (row.status, row.current_mm) == ("decreased", 5)
+
+
+def test_unsectioned_body_before_addendum():
+    body = "Left lung nodule 5 mm."
+    current = body + "\nAddendum: Recommend CT in 3 months."
+    assert ReportParser().parse(current).findings_text == body
+    assert compare(current).to_dict() == compare(body).to_dict()
+
+
+def test_unrelated_negative_does_not_negate_persistence():
+    row, = compare("Left lung nodule unchanged, no new abnormalities.").comparisons
+    assert row.status == "unmeasured"
+    assert row.current_text == "Left lung nodule unchanged"
+
+
+def test_other_stable_finding_does_not_establish_persistence():
+    result = compare("Left lung nodule resolved, stable right adrenal nodule.")
+    assert not result.by_status("unmeasured")

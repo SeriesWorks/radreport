@@ -120,7 +120,12 @@ def _section_ranges(text: str) -> dict[str, list[tuple[int, int]]]:
     if hits[0][0] > 0:
         preamble = text[:hits[0][0]].strip()
         if preamble:
-            sections["preamble"] = [(0, hits[0][0])]
+            # Adding only an addendum should not demote an otherwise
+            # unsectioned report from findings to preamble.
+            if set(sections) == {"addendum"}:
+                sections = {"findings": [(0, hits[0][0])], **sections}
+            else:
+                sections["preamble"] = [(0, hits[0][0])]
 
     return sections
 
@@ -131,7 +136,7 @@ def _extract_findings_from_section(text: str) -> list[Finding]:
     Groups sentences by anatomy keyword when possible.
     """
     findings = []
-    sentences = re.split(r'(?<=[.!?])\s+|\n', text)
+    sentences = re.split(r'(?i)(?<!\bvs\.)(?<=[.!?])\s+|\n', text)
 
     for sentence in sentences:
         sentence = sentence.strip()
