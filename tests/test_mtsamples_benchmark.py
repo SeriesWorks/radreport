@@ -3,6 +3,12 @@ import csv
 import json
 from pathlib import Path
 
+import pytest
+
+# Source distributions omit the repository-only benchmark fixtures.
+if not (Path(__file__).parents[1] / "benchmarks").exists():
+    pytest.skip("Requires the benchmark checkout", allow_module_level=True)
+
 from benchmarks.mtsamples import LABELS, LABEL_SHA, evaluate, verify
 
 
@@ -45,3 +51,17 @@ def test_coverage_partitions_cohort_and_matches_scores():
         assert group["fn"] == len(positives) - group["tp"]
         assert group["fp"] == sum(k in called for k in group["ids"] if labels[k] == "no")
     assert groups["unscanned"]["tp"] == 0 and groups["unscanned"]["fn"] == 4
+
+
+def test_coverage_rejects_incompatible_results(tmp_path, monkeypatch):
+    from benchmarks import mtsamples
+
+    monkeypatch.setattr(mtsamples, "inputs", lambda _: ({"1": "test"}, {"1": "yes"}))
+    monkeypatch.setattr(mtsamples.radreport, "__version__", "0.9.0")
+    path = tmp_path / "results.json"
+    path.write_text('{"version":"0.8.1"}')
+    with pytest.raises(ValueError, match="matching results"):
+        mtsamples.coverage(None, path)
+    path.write_text('{"version":"0.9.0","reports":1,"positive_ids":{"radreport":["2"]}}')
+    with pytest.raises(ValueError, match="frozen cohort"):
+        mtsamples.coverage(None, path)

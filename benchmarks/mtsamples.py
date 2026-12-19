@@ -142,7 +142,12 @@ def coverage(archive, results):
     whose text lands entirely in other sections cannot produce a call.
     """
     texts, labels = inputs(archive)
-    called = set(json.loads(results.read_text(encoding="utf-8"))["positive_ids"]["radreport"])
+    saved = json.loads(results.read_text(encoding="utf-8"))
+    if saved["version"] != "0.9.0" or radreport.__version__ != saved["version"]:
+        raise ValueError("Coverage requires RadReport 0.9.0 and matching results")
+    called = set(saved["positive_ids"]["radreport"])
+    if saved["reports"] != len(labels) or not called <= labels.keys():
+        raise ValueError("Results do not match the frozen cohort")
     parser = radreport.ReportParser()
     groups = {}
     for key, text in texts.items():

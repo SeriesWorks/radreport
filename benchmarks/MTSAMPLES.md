@@ -93,8 +93,8 @@ rule-based follow-up detector was compared in this round.
 
 All six missed positives fall into two groups.
 
-**Headings flattened into commas (4 misses: 1489, 1506, 1681, 1704).** The
-source CSV replaces line breaks with commas, so headings appear as
+**Headings flattened into commas (4 misses: 1489, 1506, 1681, 1704).** In the
+source CSV some headings appear as
 `,IMPRESSION:,` inside a single line. The 0.9.0 parser only recognises a
 heading at a line start or after sentence punctuation. When the transcription
 begins with a heading such as `HISTORY:` or `TECHNIQUE:`, the whole report is
@@ -102,7 +102,7 @@ filed under that section. The extractor reads only impression,
 recommendation, findings, preamble and addendum text, so nothing in those
 reports is scanned.
 
-Reproduced by `python -m benchmarks.mtsamples ARCHIVE --coverage results/mtsamples-090.json`
+Reproduced by `python -m benchmarks.mtsamples ARCHIVE --coverage benchmarks/results/mtsamples-090.json`
 (output: [`results/mtsamples-090-coverage.json`](results/mtsamples-090-coverage.json)):
 
 | Group | Reports | Yes | No | Unclear | TP | FN | FP |
@@ -111,9 +111,9 @@ Reproduced by `python -m benchmarks.mtsamples ARCHIVE --coverage results/mtsampl
 | No text scanned | 39 | 4 | 33 | 2 | 0 | 4 | 0 |
 
 Every report in this cohort parsed into a single section. Where text was
-scanned, recall was 14/16 (0.875; 95% CI 0.640–0.965). The 33 negatives in
-the unscanned group count as true negatives only because nothing was read,
-so the perfect precision partly reflects coverage, not discrimination.
+scanned, recall was 14/16 (0.875; 95% CI 0.640–0.965). The 33 unscanned negatives
+count as true negatives despite the extractor never examining their text.
+Precision describes only the 14 positive calls. It does not measure coverage.
 
 **Wording not recognised (2 misses: 1707, 1739).** One phrases the study as
 something the finding "can be correlated with" if necessary. The other
@@ -127,10 +127,10 @@ surfaced as a review candidate, not a recommendation, as intended.
 
 ### What this does and does not show
 
-- Recommendations RadReport makes on this source were correct in all 14
-  calls. Recall is limited mainly by how the parser handles flattened
-  headings. The same failure would occur on any input whose line breaks
-  were removed before parsing.
+- All 14 flagged reports had a positive reference label. This report-level
+  measure cannot verify individual actions or extracted details. Four of
+  six missed reports had no eligible sections. Restoring headings alone
+  may leave some instructions undetected.
 - Labels come from one AI reviewer, cue-assisted, without radiologist
   adjudication. Missed wording could hide additional positives among the 147
   negatives, which would lower recall further.
@@ -145,7 +145,8 @@ curl --fail --location --output /tmp/mtsamples.zip \
   https://huggingface.co/datasets/tchebonenko/MedicalTranscriptions/resolve/24ab874d4834cc2559ad5f4bf9de51bbcd937d46/mtsamples.csv.zip
 curl --fail --location --output /tmp/indiana_reports.csv \
   https://huggingface.co/datasets/sasi2004/chest-xrays-indiana-university/resolve/8d5c73f427234b77fa6d9c4bb2aa162ee08bbc29/indiana_reports.csv
-pip install -e . scikit-learn==1.6.1   # from a checkout of this commit
+# From this checkout, in a fresh Python 3.11 virtual environment
+python -m pip install -e . scikit-learn==1.6.1 numpy==1.26.4 scipy==1.15.3 joblib==1.5.1 threadpoolctl==3.6.0
 python -m benchmarks.mtsamples /tmp/mtsamples.zip /tmp/indiana_reports.csv > results.json
 python -m benchmarks.mtsamples /tmp/mtsamples.zip --coverage results.json
 ```
