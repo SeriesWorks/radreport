@@ -4,8 +4,18 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-18
+
+- Recognize colon headings after commas, pipes and semicolons, including
+  headings in flattened exports. Keep evidence offsets in the original input.
+- Expose `follow_up_scanned` after follow-up extraction in Python, JSON and
+  review CSV. Consumers of `followup-csv` should accept a new `unscanned`
+  kind instead of treating a report with no eligible text as `none_extracted`.
+- Publish [before and after results](benchmarks/FORMATTING.md) for 100
+  longer MTSamples transcriptions and document the remaining errors.
+
 - Add `examples/research_workflow.ipynb`, an end-to-end research notebook on
-  synthetic reports. No library changes.
+  synthetic reports.
 
 ## [0.9.0] - 2026-12-16
 

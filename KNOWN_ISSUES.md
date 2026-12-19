@@ -6,7 +6,11 @@ research, integration work, or human review.
 ## Parsing
 
 - **Header-driven sectioning.** Recognized labels take a colon or occupy their
-  own line. Inline headers need a colon and preceding sentence punctuation.
+  own line. Inline headings need a colon after the heading text and a
+  preceding sentence boundary, comma, semicolon or pipe. Flattened text
+  with missing punctuation can still hide sections. Check
+  `follow_up_scanned` after extraction. A true value means some eligible
+  text was scanned and does not guarantee full coverage.
   Reports with no headers fall back to treating the whole text as findings.
   Unusual or institution-specific headers
   may not be recognized until added to `SECTION_PATTERNS`.

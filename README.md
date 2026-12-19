@@ -47,7 +47,9 @@ radreport reports/*.txt --format followup-csv -o followups.csv
 Use this format to keep separate rows for CT in two months and MRI in three
 months from the same report. The existing CSV format summarizes one report per
 row. Filter `kind` for `recommendation` or uncertain `candidate`. Inputs with
-no matches get `none_extracted`. Unreadable or empty reports get `failed` and
+no matches after scanning get `none_extracted`. Check `unscanned` rows separately.
+They contain no eligible text and carry the review reason `no_eligible_text`.
+Unreadable or empty reports get `failed` and
 the command exits with status 1 after writing the other results. Use the
 one-based input index to distinguish identical filenames. Review reasons and
 modality options use a vertical bar separator.
@@ -95,8 +97,13 @@ See the [Python API reference](https://github.com/SeriesWorks/radreport/blob/mai
 The [research workflow notebook](https://github.com/SeriesWorks/radreport/blob/main/examples/research_workflow.ipynb)
 follows a small synthetic study from de-identification and batch parsing
 through follow-up extraction with source offsets, prior comparison, template
-checks, CSV and FHIR export, and the limitations to report. Run it with RadReport 0.9.0 and Jupyter.
+checks, CSV and FHIR export, and the limitations to report. Run it with RadReport 0.9.1 and Jupyter.
 The pandas dependency is optional.
+
+On a [separate set of 100 longer transcriptions](https://github.com/SeriesWorks/radreport/blob/main/benchmarks/FORMATTING.md),
+0.9.1 reduced unscanned reports from nine to one. It detected 10 of 11
+labeled positives with four false positives. Four uncertain reports were
+excluded from scoring. The provisional labels were assigned by an AI reviewer.
 
 The [external MTSamples benchmark](https://github.com/SeriesWorks/radreport/blob/main/benchmarks/MTSAMPLES.md)
 found that 0.9.0 flagged 14 of 20 reports with an explicit imaging recommendation
