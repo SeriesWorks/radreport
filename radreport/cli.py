@@ -62,6 +62,9 @@ def _followup_rows(index: int, label: str, report: Optional[ParsedReport]):
         yield base
         return
     _extractor.extract(report)
+    if not report.follow_up_scanned:
+        yield dict(base, kind="unscanned", review_reasons="no_eligible_text")
+        return
     if not report.recommendations and not report.follow_up_candidates:
         yield dict(base, kind="none_extracted")
     for kind, items in (("recommendation", report.recommendations),

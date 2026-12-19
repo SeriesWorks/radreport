@@ -460,7 +460,12 @@ class RecommendationExtractor:
         seen: set[str] = set()
         recommendations = []
         candidates = []
+        scanned = False
         for section in primary + supplemental:
+            # Do not count empty headings, separator debris or list numbers.
+            if not any(char.isalpha() for char in section.raw_text):
+                continue
+            scanned = True
             for text, start, end, conditional in _located_clauses(report, section):
                 key = " ".join(text.lower().rstrip(".!?").split())
                 if not key or key in seen:
@@ -477,6 +482,7 @@ class RecommendationExtractor:
                         candidates.append(recommendation)
                     else:
                         recommendations.append(recommendation)
+        report.follow_up_scanned = scanned
         report.recommendations = recommendations
         report.follow_up_candidates = candidates
         return report
