@@ -1,5 +1,8 @@
 # Follow-up extraction benchmark
 
+The [external MTSamples evaluation](MTSAMPLES.md) uses a different source and
+frozen labels. RadReport 0.9.0 missed six of 20 labeled positives there.
+
 See the [0.9.0 reliability evaluation](RELIABILITY.md) for the interval comparison pairs and broader audit.
 
 See the [multimodality evaluation](MULTIMODAL.md) for external CT, MRI,

@@ -92,6 +92,18 @@ and output formats.
 See the [Python API reference](https://github.com/SeriesWorks/radreport/blob/main/wiki/API-Reference.md) and the runnable
 [synthetic end-to-end example](https://github.com/SeriesWorks/radreport/blob/main/examples/full_pipeline.py).
 
+The [research workflow notebook](https://github.com/SeriesWorks/radreport/blob/main/examples/research_workflow.ipynb)
+follows a small synthetic study from de-identification and batch parsing
+through follow-up extraction with source offsets, prior comparison, template
+checks, CSV and FHIR export, and the limitations to report. Run it with RadReport 0.9.0 and Jupyter.
+The pandas dependency is optional.
+
+The [external MTSamples benchmark](https://github.com/SeriesWorks/radreport/blob/main/benchmarks/MTSAMPLES.md)
+found that 0.9.0 flagged 14 of 20 reports with an explicit imaging recommendation
+and none of 147 labeled negatives. Six ambiguous reports were scored separately.
+In four of the six misses, the follow-up extractor scanned no text. Labels
+were AI-assigned without radiologist review.
+
 The [follow-up benchmarks](https://github.com/SeriesWorks/radreport/blob/main/benchmarks/README.md) cover chest X-rays and multiple
 other report types and include a protocol for measuring reviewer time.
 
