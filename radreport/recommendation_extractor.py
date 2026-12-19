@@ -208,7 +208,7 @@ _RELATIVE_INTERVALS = (
 _NEXT_PERIOD = re.compile(r"\bnext\s+(day|week|month|year)\b", re.IGNORECASE)
 
 _BOUNDARY = re.compile(
-    r"(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bapprox\.)(?<!\bvs\.)(?<=[.!?])\s+|;[ \t]*|\n[ \t]*\n|"
+    r"(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bapprox\.)(?<!\bvs\.)(?<=[.!?])(?:\s+|,[ \t]*)|;[ \t]*|\n[ \t]*\n|"
     r"\n(?=[ \t]*(?:[-*•][ \t]|\d+[.)][ \t]|(?:recommend|consider|obtain|repeat)\b))|"
     # Keep a retraction attached to the plan it withdraws.
     rf"(?:,\s*|\s+)\b(?:but|however|instead|alternatively)\b"
