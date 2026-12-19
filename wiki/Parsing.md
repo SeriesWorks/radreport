@@ -13,7 +13,9 @@ report = ReportParser().parse(text, modality="CT")
 
 Headers are recognized case-insensitively when followed by a colon or when they
 occupy a line of their own. A colon also permits a header immediately after
-sentence punctuation on the same line.
+sentence punctuation on the same line or after a comma, semicolon or pipe.
+For example, `HISTORY: Cough.,IMPRESSION:,Recommend CT in 3 months.` keeps
+the impression separate. Evidence offsets refer to the original parser input.
 
 | Section key | Matched headers |
 |-------------|-----------------|

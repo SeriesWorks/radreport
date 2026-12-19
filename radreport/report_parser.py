@@ -12,9 +12,13 @@ from .report_schema import (
 
 # Common section headers across radiology report styles.
 # A header must end at a colon or occupy its own line. A colon also identifies
-# inline headers that start after sentence punctuation.
+# inline headers after punctuation or a flattened field separator. Match
+# the separator rather than rewriting text, so source offsets stay valid.
 SECTION_PATTERNS = {
-    name: rf"(?im)(?:^[ \t]*(?:{aliases})[ \t]*(?::[ \t]*|\r?$)|(?<=[.!?])[ \t]+(?:{aliases})[ \t]*:[ \t]*)"
+    name: (
+        rf"(?im)(?:(?:^\ufeff?|(?<=\r))[ \t]*(?:{aliases})[ \t]*(?::[ \t]*|(?=\r|$))"
+        rf"|(?:(?<=[.!?])[ \t]+|[,;|][ \t]*)(?:{aliases})[ \t]*:[ \t]*)"
+    )
     for name, aliases in {
         "indication": (
             r"indications?|clinic|history|reason[ \t]+for[ \t]+(?:exam(?:ination)?|study)|"
@@ -109,16 +113,20 @@ def _section_ranges(text: str) -> dict[str, list[tuple[int, int]]]:
         # No sections detected — treat the whole thing as findings
         return {"findings": [(0, len(text))]}
 
-    hits.sort(key=lambda x: x[0])
+    # Adjacent delimiters may surround an empty section. Never consume
+    # the next header's separator as part of the current content.
+    hits.sort()
 
     sections = {}
     for i, (_, end, name) in enumerate(hits):
         next_start = hits[i + 1][0] if i + 1 < len(hits) else len(text)
+        while end < next_start and text[end] in " \t,;|":
+            end += 1
         sections.setdefault(name, []).append((end, next_start))
 
     # Capture any text before the first section header as preamble
     if hits[0][0] > 0:
-        preamble = text[:hits[0][0]].strip()
+        preamble = text[:hits[0][0]].strip("\ufeff \r\n\t,;|")
         if preamble:
             # Adding only an addendum should not demote an otherwise
             # unsectioned report from findings to preamble.

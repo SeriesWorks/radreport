@@ -25,6 +25,13 @@ alternatives have separate timings, the shared interval is left blank for review
 
 ## Review the output
 
+`report.follow_up_scanned` starts as `None`. After extraction it is true when
+at least one findings, impression, recommendation, addendum or preamble section
+contains letters. False means no eligible prose was available. Check the input
+format before counting such a report as a negative. A true value does not
+guarantee every section was recognized. JSON includes this flag after extraction.
+Use `to_flat_dict(include_follow_up_review=True)` to keep it in a flat row.
+
 - `recommendations` contains evidence of proposed imaging. Conditional requests,
   redacted study descriptions, missing details, and multiple modalities can
   carry `review_reasons`. Unknown fields remain empty.

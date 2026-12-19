@@ -102,7 +102,7 @@ filed under that section. The extractor reads only impression,
 recommendation, findings, preamble and addendum text, so nothing in those
 reports is scanned.
 
-Reproduced by `python -m benchmarks.mtsamples ARCHIVE --coverage benchmarks/results/mtsamples-090.json`
+Reproduced by `python benchmarks/mtsamples.py ARCHIVE --coverage benchmarks/results/mtsamples-090.json`
 (output: [`results/mtsamples-090-coverage.json`](results/mtsamples-090-coverage.json)):
 
 | Group | Reports | Yes | No | Unclear | TP | FN | FP |
@@ -146,9 +146,9 @@ curl --fail --location --output /tmp/mtsamples.zip \
 curl --fail --location --output /tmp/indiana_reports.csv \
   https://huggingface.co/datasets/sasi2004/chest-xrays-indiana-university/resolve/8d5c73f427234b77fa6d9c4bb2aa162ee08bbc29/indiana_reports.csv
 # From this checkout, in a fresh Python 3.11 virtual environment
-python -m pip install -e . scikit-learn==1.6.1 numpy==1.26.4 scipy==1.15.3 joblib==1.5.1 threadpoolctl==3.6.0
-python -m benchmarks.mtsamples /tmp/mtsamples.zip /tmp/indiana_reports.csv > results.json
-python -m benchmarks.mtsamples /tmp/mtsamples.zip --coverage results.json
+python -m pip install radreport==0.9.0 scikit-learn==1.6.1 numpy==1.26.4 scipy==1.15.3 joblib==1.5.1 threadpoolctl==3.6.0
+python benchmarks/mtsamples.py /tmp/mtsamples.zip /tmp/indiana_reports.csv > results.json
+python benchmarks/mtsamples.py /tmp/mtsamples.zip --coverage results.json
 ```
 
 The script checks SHA-256 digests of both inputs and of the label file, and

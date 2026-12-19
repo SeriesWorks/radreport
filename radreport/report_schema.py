@@ -342,6 +342,9 @@ class ParsedReport:
     recommendations: list[FollowUpRecommendation] = field(default_factory=list)
     follow_up_candidates: list[FollowUpRecommendation] = field(default_factory=list)
 
+    # None until extraction runs. False means there was no eligible text.
+    follow_up_scanned: Optional[bool] = None
+
     def get_section(self, name: str) -> Optional[ReportSection]:
         """Retrieve a section by name (case-insensitive)."""
         for s in self.sections:
@@ -359,6 +362,8 @@ class ParsedReport:
             "critical_findings": [c.to_dict() for c in self.critical_findings],
             "recommendations": [r.to_dict() for r in self.recommendations],
         }
+        if self.follow_up_scanned is not None:
+            result["follow_up_scanned"] = self.follow_up_scanned
         if self.follow_up_candidates:
             result["follow_up_candidates"] = [candidate.to_dict() for candidate in self.follow_up_candidates]
         return result
@@ -402,6 +407,7 @@ class ParsedReport:
             row["follow_up_modality_options"] = " | ".join(first_rec.modality_options) if first_rec else ""
             row["follow_up_review_reasons"] = " | ".join(reasons)
             row["follow_up_candidate_count"] = len(self.follow_up_candidates)
+            row["follow_up_scanned"] = self.follow_up_scanned
         return row
 
     def to_json(self, indent: int = 2) -> str:

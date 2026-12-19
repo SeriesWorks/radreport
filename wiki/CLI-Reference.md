@@ -3,6 +3,12 @@
 After `pip install radreport`, the `radreport` command handles single-file and
 batch processing.
 
+With `--recommend`, check the `follow_up_scanned` field in JSON or CSV.
+With `--format followup-csv`, rows are `recommendation`, `candidate`,
+`none_extracted` (scanned without a match), `unscanned` (no eligible text)
+or `failed` (input error). An unscanned report calls for review but does
+not trigger a nonzero exit by itself.
+
 ```bash
 radreport report.txt                                   # parse → JSON
 radreport - --recommend < report.txt                  # read one report from stdin
